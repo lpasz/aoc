@@ -3,6 +3,7 @@
         org.clojure/data.json {:mvn/version "2.5.1"}
         http-kit/http-kit {:mvn/version "2.8.0"}}
  :aliases
+ ;; only running 2026 
  ;; clojuse -M:test --focus aoc26.day01
  {:test {:extra-deps {lambdaisland/kaocha {:mvn/version "1.91.1392"}}
          :main-opts ["-m" "kaocha.runner"]}
