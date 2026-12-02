@@ -2,14 +2,11 @@
   (:require [core :as c]
             [clojure.test :as t]))
 
-(def colors {\r :red \o  :orange \y :yellow \g :green \b :blue \v :violet})
-(def rep-colors (cycle (vals colors)))
-
 (defn- run-prog [prog]
-  (loop  [cs (rest rep-colors)
-          prog (map colors prog)
-          idx 1]
-    (cond (empty? prog) (dec idx)
+  (loop  [cs (cycle "oygbvr")
+          prog prog
+          idx 0]
+    (cond (empty? prog) idx
           (= (first cs) (first prog)) (recur (rest cs) (rest prog) (inc idx))
           :else  (recur (rest cs) prog (inc idx)))))
 
