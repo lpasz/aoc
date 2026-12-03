@@ -34,6 +34,11 @@
 (defmacro get-input [file]
   `(do (str/trim (slurp (ns-input ~*ns* ~file)))))
 
+(defmacro put-input [file content]
+  `(let [path# (ns-input ~*ns* ~file)]
+     (io/make-parents path#)
+     (spit path# ~content)))
+
 (defmacro get-raw [file]
   `(do (slurp (ns-input ~*ns* ~file))))
 
