@@ -1,6 +1,5 @@
 (ns aoc26.day03
   (:require [core :as c]
-            [clojure.string :as str]
             [clojure.test :as t]))
 
 (defn square [[x y] size]
@@ -51,7 +50,30 @@
             (t/is (= 30 (part1 "example-10.txt")))
             (t/is (= 359 (part1 "input.txt"))))
 
-(defn part2 [file-path] :part2)
+(defn other-points
+  "gives the two other points of this square"
+  [[px py] [qx qy]]
+  (let [[a b] [(- qx px) (- qy py)]]
+    [[(- px b) (+ py a)] [(- qx b) (+ qy a)]]))
+
+(defn rot-squares [points]
+  (for [p points
+        q points
+        :when (not= p q)
+        :let [[r s] (other-points p q)]
+        :when (and (points r) (points s))]
+    #{p q r s}))
+
+(defn part2 [file-path]
+  (->> file-path
+       (c/get-input)
+       (c/to-matrix)
+       (c/filter-by-value #(= \# %))
+       (map key)
+       (set)
+       (rot-squares)
+       (set)
+       (count)))
 
 (t/set-test part2
             (t/is (= 1 (part2 "example-11.txt")))
@@ -62,5 +84,4 @@
             (t/is (= 6 (part2 "example-16.txt")))
             (t/is (= 5 (part2 "example-17.txt")))
             (t/is (= 196 (part2 "example-18.txt")))
-            (t/is (= :boom (part2 "example.txt")))
-            (t/is (= :boom (part2 "input.txt"))))
+            (t/is (= 1945 (part2 "input.txt"))))
