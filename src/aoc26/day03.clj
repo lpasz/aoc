@@ -44,5 +44,12 @@
 (defn part2 [file-path] :part2)
 
 (t/set-test part2
-            (t/is (= :boom (part2 "example.txt")))
+            (t/is (= 1 (part2 "example-11.txt")))
+            (t/is (= 1 (part2 "example-12.txt")))
+            (t/is (= 1 (part2 "example-13.txt")))
+            (t/is (= 1 (part2 "example-14.txt")))
+            (t/is (= 6 (part2 "example-15.txt")))
+            (t/is (= 6 (part2 "example-16.txt")))
+            (t/is (= 5 (part2 "example-17.txt")))
+            (t/is (= 196 (part2 "example-18.txt")))
             (t/is (= :boom (part2 "input.txt"))))
