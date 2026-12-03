@@ -12,20 +12,30 @@
 (defn square? [point size mtx]
   (every? #(= \# %) (map mtx (square point size))))
 
+(defn acc-square-of-size  [square-size acc mtx]
+  (reduce
+   (fn [acc [point type]]
+     (cond
+       (not= type \#) acc
+       (square? point square-size mtx) (conj acc (square point square-size))
+       :else acc))
+   acc
+   mtx))
+
+(defn acc-square-of-sizes [mtx square-sizes]
+  (reduce
+   (fn [acc square-size]
+     (->> mtx
+          (c/filter-by-value #(= \# %))
+          (acc-square-of-size square-size acc)))
+   #{}
+   square-sizes))
+
 (defn part1 [file-path]
   (let [mtx (->> file-path (c/get-input) (c/to-matrix))
-        [[lx _ly] _] (last mtx)]
+        lx (ffirst (last mtx))]
     (->> (range 1 (inc lx))
-         (reduce (fn [acc square-size]
-                   (->> mtx
-                        (c/filter-by-value #(= \# %))
-                        (reduce (fn [acc [point type]]
-                                  (cond
-                                    (not= type \#) acc
-                                    (square? point square-size mtx) (conj acc (square point square-size))
-                                    :else acc))
-                                acc)))
-                 #{})
+         (acc-square-of-sizes mtx)
          (count))))
 
 (t/set-test part1
@@ -44,12 +54,13 @@
 (defn part2 [file-path] :part2)
 
 (t/set-test part2
-            (t/is (= 1 (part2 "example-11.txt")))
-            (t/is (= 1 (part2 "example-12.txt")))
-            (t/is (= 1 (part2 "example-13.txt")))
-            (t/is (= 1 (part2 "example-14.txt")))
-            (t/is (= 6 (part2 "example-15.txt")))
-            (t/is (= 6 (part2 "example-16.txt")))
-            (t/is (= 5 (part2 "example-17.txt")))
-            (t/is (= 196 (part2 "example-18.txt")))
+            (t/is (= 1 (part2 "part2-example-1.txt")))
+            (t/is (= 1 (part2 "part2-example-2.txt")))
+            (t/is (= 1 (part2 "part2-example-3.txt")))
+            (t/is (= 1 (part2 "part2-example-4.txt")))
+            (t/is (= 6 (part2 "part2-example-5.txt")))
+            (t/is (= 6 (part2 "part2-example-6.txt")))
+            (t/is (= 5 (part2 "part2-example-7.txt")))
+            (t/is (= 196 (part2 "part2-example-8.txt")))
+            (t/is (= :boom (part2 "example.txt")))
             (t/is (= :boom (part2 "input.txt"))))
