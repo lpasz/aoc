@@ -2,40 +2,43 @@
   (:require [core :as c]
             [clojure.test :as t]))
 
-(defn square [[x y] size]
-  #{[x y]
-    [(+ x size) y]
-    [x (+ y size)]
-    [(+ x size) (+ y size)]})
+(defn delta [[px py] [qx qy]]
+  [(- qx px) (- qy py)])
 
-(defn square? [point size mtx]
-  (every? #(= \# %) (map mtx (square point size))))
+(defn other-points
+  "given two points, calculates the distance between then.
+   rotate that delta rotated 90 degrees sum the original points
+  that will give you the two missing points"
+  [[px py :as p] [qx qy :as q]]
+  (let [[a b] (delta p q)]
+    [[(- px b) (+ py a)] [(- qx b) (+ qy a)]]))
 
-(defn acc-square-of-size  [square-size acc mtx]
-  (reduce
-   (fn [acc [point type]]
-     (cond
-       (not= type \#) acc
-       (square? point square-size mtx) (conj acc (square point square-size))
-       :else acc))
-   acc
-   mtx))
+(defn squares [rule points]
+  (for [p points
+        q points
+        :when (and (not= p q) (rule p q))
+        :let [[r s] (other-points p q)]
+        :when (and (points r) (points s))]
+    #{p q r s}))
 
-(defn acc-square-of-sizes [mtx square-sizes]
-  (reduce
-   (fn [acc square-size]
-     (->> mtx
-          (c/filter-by-value #(= \# %))
-          (acc-square-of-size square-size acc)))
-   #{}
-   square-sizes))
+(defn parse [path]
+  (->> (c/get-input path)
+       (c/to-matrix)
+       (c/filter-by-value #(= \# %))
+       (map key)
+       (set)))
 
 (defn part1 [file-path]
-  (let [mtx (->> file-path (c/get-input) (c/to-matrix))
-        lx (ffirst (last mtx))]
-    (->> (range 1 (inc lx))
-         (acc-square-of-sizes mtx)
-         (count))))
+  (->> (parse file-path)
+       (squares (fn [[x1 _] [x2 _]] (= x1 x2)))
+       (set)
+       (count)))
+
+(defn part2 [file-path]
+  (->> (parse file-path)
+       (squares (fn [_ _] true))
+       (set)
+       (count)))
 
 (t/set-test part1
             (t/is (= 1 (part1 "example-1.txt")))
@@ -49,31 +52,6 @@
             (t/is (= 5 (part1 "example-9.txt")))
             (t/is (= 30 (part1 "example-10.txt")))
             (t/is (= 359 (part1 "input.txt"))))
-
-(defn other-points
-  "gives the two other points of this square"
-  [[px py] [qx qy]]
-  (let [[a b] [(- qx px) (- qy py)]]
-    [[(- px b) (+ py a)] [(- qx b) (+ qy a)]]))
-
-(defn rot-squares [points]
-  (for [p points
-        q points
-        :when (not= p q)
-        :let [[r s] (other-points p q)]
-        :when (and (points r) (points s))]
-    #{p q r s}))
-
-(defn part2 [file-path]
-  (->> file-path
-       (c/get-input)
-       (c/to-matrix)
-       (c/filter-by-value #(= \# %))
-       (map key)
-       (set)
-       (rot-squares)
-       (set)
-       (count)))
 
 (t/set-test part2
             (t/is (= 1 (part2 "example-11.txt")))
