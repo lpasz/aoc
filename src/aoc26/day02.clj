@@ -2,34 +2,31 @@
   (:require [core :as c]
             [clojure.test :as t]))
 
-(defn- run-prog [prog]
-  (loop  [cs (cycle "oygbvr")
-          prog prog
-          idx 0]
-    (cond (empty? prog) idx
-          (= (first cs) (first prog)) (recur (rest cs) (rest prog) (inc idx))
-          :else  (recur (rest cs) prog (inc idx)))))
+(def sorter {\r 0 \v 1 \b 2 \g 3 \y 4 \o 5})
+
+(defn- travel-robot [prog]
+  (loop  [[c & cs] (cycle "oygbvr")
+          [p & ps :as prog] prog
+          dist 0]
+    (cond (empty? prog) dist
+          (= c p) (recur cs ps (inc dist))
+          :else  (recur cs prog (inc dist)))))
 
 (defn part1 [file-path]
-  (run-prog (c/get-input file-path)))
+  (->> file-path (c/get-input) (travel-robot)))
+
+(defn part2 [file-path]
+  (->> file-path (c/get-input) (sort-by sorter) (travel-robot)))
 
 (t/set-test part1
             (t/is (= 3963 (part1 "input.txt")))
-            (t/is (= 16 (run-prog "obbvb")))
-            (t/is (= 11 (run-prog "roygbv")))
-            (t/is (= 30 (run-prog "vbgyor")))
-            (t/is (= 35 (run-prog "vvvvvv"))))
-
-(defn reord [input]
-  (let [reord (sort-by {\r 0 \o 5 \y 4 \g 3 \b 2 \v 1} input)]
-    (run-prog reord)))
-
-(defn part2 [file-path]
-  (let [input (c/get-input file-path)]
-    (reord input)))
+            (t/is (= 16 (travel-robot "obbvb")))
+            (t/is (= 11 (travel-robot "roygbv")))
+            (t/is (= 30 (travel-robot "vbgyor")))
+            (t/is (= 35 (travel-robot "vvvvvv"))))
 
 (t/set-test part2
             (t/is (= 6427 (part2 "input.txt")))
-            (t/is (= 33 (reord "vrvbvg")))
-            (t/is (= 55 (reord "groovyyoyo")))
-            (t/is (= 103 (reord "roygbvroygbvroygbv"))))
+            (t/is (= 33 (travel-robot (sort-by sorter "vrvbvg"))))
+            (t/is (= 55 (travel-robot (sort-by sorter "groovyyoyo"))))
+            (t/is (= 103 (travel-robot (sort-by sorter "roygbvroygbvroygbv")))))
