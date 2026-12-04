@@ -1,6 +1,7 @@
 (ns aoc23.day01
   "Trebuchet?!"
-  (:require [clojure.string :as str]
+  (:require [clojure.test :as t]
+            [clojure.string :as str]
             [core :as c]))
 
 (def digits
@@ -45,6 +46,10 @@
        (map c/parse-int)
        (apply +)))
 
+(t/set-test part1
+            (t/is (= 142 (part1 (c/get-input "example.txt"))))
+            (t/is (= 54450 (part1 (c/get-input "input.txt")))))
+
 (defn part2 [inp]
   (->> (str/split-lines inp)
        (map (juxt find-first find-last))
@@ -52,4 +57,8 @@
        (map #(str/join "" %))
        (map c/parse-int)
        (apply +)))
+
+(t/set-test part2
+            (t/is (= 281 (part2 (c/get-input "example2.txt"))))
+            (t/is (= 54265 (part2 (c/get-input "input.txt")))))
 

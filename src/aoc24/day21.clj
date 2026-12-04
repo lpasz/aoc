@@ -1,5 +1,6 @@
 (ns aoc24.day21
-  (:require [core :as c]
+  (:require [clojure.test :as t]
+            [core :as c]
             [clojure.string :as s]))
 
 (def convert-numpad {\9 9 \8 8 \7 7 \6 6 \5 5 \4 4
@@ -108,6 +109,14 @@
 (defn part1 [file]
   (complexities-of-robots file 2))
 
+(t/set-test part1
+            (t/is (= 174124 (part1 "input.txt")))
+            (t/is (= 126384 (part1 "example.txt"))))
+
 (defn part2 [file]
   (complexities-of-robots file 25))
+
+(t/set-test part2
+            (t/is (= 216668579770346 (part2 "input.txt")))
+            (t/is (= 154115708116294 (part2 "example.txt"))))
 

@@ -1,5 +1,6 @@
 (ns aoc24.day06
-  (:require [core :as c]))
+  (:require [clojure.test :as t]
+            [core :as c]))
 
 (defn next-direction [direction]
   ({:up :->
@@ -36,6 +37,10 @@
        (guard-visited-spots)
        (count)))
 
+(t/set-test part1
+            (t/is (= 5131 (part1 "input.txt")))
+            (t/is (= 41 (part1 "example.txt"))))
+
 (defn guard-looped? [mtx guard-coord]
   (loop [guard-coord guard-coord
          bounced-walls #{}
@@ -63,3 +68,7 @@
          (map #(assoc mtx % \O))
          (filter #(guard-looped? % guard-coord))
          (count))))
+
+(t/set-test part2
+            (t/is (= 1784 (part2 "input.txt")))
+            (t/is (= 6 (part2 "example.txt"))))

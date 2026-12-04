@@ -1,5 +1,6 @@
 (ns aoc24.day03
-  (:require [core :as c]))
+  (:require [clojure.test :as t]
+            [core :as c]))
 
 (defn mul [expr]
   (->> expr
@@ -12,6 +13,10 @@
        (map mul)
        (reduce +)))
 
+(t/set-test part1
+            (t/is (= 179571322 (part1 "input.txt")))
+            (t/is (= 161 (part1 "example.txt"))))
+
 (defn part2 [file]
   (->> (re-seq #"(mul\(\d{1,3},\d{1,3}\)|do\(\)|don't\(\))" (c/get-input file))
        (map first)
@@ -23,3 +28,7 @@
                 :else [acc enabled?]))
         [0 true])
        (first)))
+
+(t/set-test part2
+            (t/is (= 103811193 (part2 "input.txt")))
+            (t/is (= 48 (part2 "example2.txt"))))

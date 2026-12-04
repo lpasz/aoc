@@ -1,5 +1,6 @@
 (ns aoc15.day02
-  (:require [core :as c]))
+  (:require [clojure.test :as t]
+            [core :as c]))
 
 (defn calc-wrap [[x y z]]
   (let [areas [(* x y)
@@ -25,8 +26,14 @@
        (map calc-wrap)
        (c/sum)))
 
+(t/set-test part1
+            (t/is (= 1588178 (part1 "input.txt"))))
+
 (defn part2 [file]
   (->> (parse-input file)
        (map calc-ribbon)
        (c/sum)))
+
+(t/set-test part2
+            (t/is (= 3783758 (part2 "input.txt"))))
 

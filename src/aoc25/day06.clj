@@ -1,5 +1,6 @@
 (ns aoc25.day06
-  (:require [core :as c]
+  (:require [clojure.test :as t]
+            [core :as c]
             [clojure.string :as str]))
 
 (defn parse [file-path]
@@ -19,6 +20,10 @@
                       []
                       coll)))
        (c/sum)))
+
+(t/set-test part1
+            (t/is (= 4277556 (part1 "example.txt")))
+            (t/is (= 6417439773370 (part1 "input.txt"))))
 
 (defn charlist-to-int [coll]
   (->> coll
@@ -44,3 +49,7 @@
                 "+" (c/sum rest)
                 "*" (c/product rest))))
        (c/sum)))
+
+(t/set-test part2
+            (t/is (= 3263827 (part2 "example.txt")))
+            (t/is (= 11044319475191 (part2 "input.txt"))))

@@ -1,5 +1,6 @@
 (ns aoc25.day07
-  (:require [core :as c]
+  (:require [clojure.test :as t]
+            [core :as c]
             [clojure.string :as str]))
 
 (defn propagate-beam [mtx]
@@ -35,6 +36,10 @@
                         (= \| (update-mtx (c/right k))))))
          (count))))
 
+(t/set-test part1
+            (t/is (= 21 (part1 "example.txt")))
+            (t/is (= 1507 (part1 "input.txt"))))
+
 (defn upcnt [n cnt]
   (if (nil? n)
     cnt
@@ -60,3 +65,7 @@
         [pos _value] (first (c/filter-by-value #(= \S %) mtx))
         down (c/down pos)]
     (bfs mtx {down 1})))
+
+(t/set-test part2
+            (t/is (= 40 (part2 "example.txt")))
+            (t/is (= 1537373473728 (part2 "input.txt"))))

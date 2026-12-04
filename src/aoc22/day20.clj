@@ -1,5 +1,6 @@
 (ns aoc22.day20
-  (:require [core :as c]
+  (:require [clojure.test :as t]
+            [core :as c]
             [clojure.pprint :as pp]))
 
 (def ex-input (c/get-input "input.txt"))
@@ -40,6 +41,9 @@
          (mapv second)
          (calc))))
 
+(t/set-test part1
+            (t/is (= 2203 (part1 inp-list))))
+
 (defn part2 [coll]
   (let [idx-coll (indexed coll 811589153)
         ddo-it #(do-it %1 idx-coll)]
@@ -48,4 +52,7 @@
                    (ddo-it acc)) idx-coll)
          (mapv second)
          (calc))))
+
+(t/set-test part2
+            (t/is (= 6641234038999 (part2 inp-list))))
 

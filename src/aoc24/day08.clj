@@ -1,5 +1,6 @@
 (ns aoc24.day08
-  (:require [core :as c]))
+  (:require [clojure.test :as t]
+            [core :as c]))
 
 (defn antinodes [p1 p2]
   (let [[x1 _y1] p1
@@ -24,6 +25,10 @@
          (filter #(contains? mtx %))
          (set)
          (count))))
+
+(t/set-test part1
+            (t/is (= 259 (part1 "input.txt")))
+            (t/is (= 14 (part1 "example.txt"))))
 
 (defn antinodes-t [p1 p2 mtx]
   (let [[x1 _y1] p1
@@ -51,6 +56,10 @@
          (concat (map first all-antenas))
          (set)
          (count))))
+
+(t/set-test part2
+            (t/is (= 927 (part2 "input.txt")))
+            (t/is (= 34 (part2 "example.txt"))))
 
 
 

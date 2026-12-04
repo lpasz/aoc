@@ -1,5 +1,6 @@
 (ns aoc22.day12
-  (:require [clojure.string :as s]
+  (:require [clojure.test :as t]
+            [clojure.string :as s]
             [core :as c]
             [clojure.set :as set]))
 
@@ -90,7 +91,15 @@
   (let [graph (parse-input text)]
     (ffirst (shortest-path graph (:start graph) (:end graph)))))
 
+(t/set-test part1
+            (t/is (= 31 (part1 (c/get-input "example.txt"))))
+            (t/is (= 394 (part1 (c/get-input "input.txt")))))
+
 (defn part2 [text]
   (->> (parse-input text)
        (shortest-starting-point)))
+
+(t/set-test part2
+            (t/is (= 29 (part2 (c/get-input "example.txt"))))
+            (t/is (= 388 (part2 (c/get-input "input.txt")))))
 

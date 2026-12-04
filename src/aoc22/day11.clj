@@ -1,5 +1,7 @@
 (ns aoc22.day11
-  (:require [clojure.string :as s]))
+  (:require [clojure.test :as t]
+            [core :as c]
+            [clojure.string :as s]))
 
 (defn to-int [i] (Integer/parseInt i))
 
@@ -68,5 +70,13 @@
          (apply *))))
 
 (defn part1 [text] (do-turns text 20 3))
+
+(t/set-test part1
+            (t/is (= 10605 (part1 (c/get-input "example.txt"))))
+            (t/is (= 55458 (part1 (c/get-input "input.txt")))))
 (defn part2 [text] (do-turns text 10000 1))
+
+(t/set-test part2
+            (t/is (= 2713310158 (part2 (c/get-input "example.txt"))))
+            (t/is (= 14508081294 (part2 (c/get-input "input.txt")))))
 

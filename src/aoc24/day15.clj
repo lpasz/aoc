@@ -1,5 +1,6 @@
 (ns aoc24.day15
-  (:require [core :as c]
+  (:require [clojure.test :as t]
+            [core :as c]
             [clojure.string :as s]))
 
 (defn can-move? [mtx dir coord]
@@ -49,6 +50,11 @@
         robot-coord (c/find-matrix-coord-of board \@)]
     (->> (apply-moves board moves robot-coord attempt-move)
          (calculate-box-distance-idx))))
+
+(t/set-test part1
+            (t/is (= 1465152 (part1 "input.txt")))
+            (t/is (= 10092 (part1 "example.txt")))
+            (t/is (= 2028 (part1 "small-example.txt"))))
 
 (defn upscale [board]
   (->> board
@@ -108,4 +114,8 @@
         moves (c/movements moves)]
     (->> (apply-moves board moves robot-coord wide-attempt-move)
          (calculate-box-distance-idx))))
+
+(t/set-test part2
+            (t/is (= 1511259 (part2 "input.txt")))
+            (t/is (= 9021 (part2 "example2.txt"))))
 

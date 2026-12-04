@@ -1,5 +1,6 @@
 (ns aoc15.day13
-  (:require [core :as c]))
+  (:require [clojure.test :as t]
+            [core :as c]))
 
 (defn parse-input [file additional]
   (->> (c/get-input file)
@@ -28,8 +29,14 @@
   (let [graph (parse-input file {})]
     (apply max (c/visit-all-cyclic-distances graph "Alice"))))
 
+(t/set-test part1
+            (t/is (= 664 (part1 "input.txt"))))
+
 (defn part2 [file]
   (let [graph (parse-input file {"Myself" 0})
         myself (->> (keys graph) (map #(vector % 0)) (into {}))
         graph (assoc graph "Myself" myself)]
     (apply max (c/visit-all-cyclic-distances graph "Alice"))))
+
+(t/set-test part2
+            (t/is (= 640 (part2 "input.txt"))))

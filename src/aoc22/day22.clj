@@ -1,5 +1,6 @@
 (ns aoc22.day22
-  (:require [clojure.string :as s]
+  (:require [clojure.test :as t]
+            [clojure.string :as s]
             [core :as c]))
 
 (def ex-inp (c/get-input "input.txt"))
@@ -177,6 +178,9 @@
                                              warper)]
     (+ (* 1000 row) (* 4 col) (dir-points direction))))
 
+(t/set-test part1
+            (t/is (= 67390 (part1 (c/get-input "input.txt") [51 1]))))
+
 (defn part2 [text start borders]
   (let [[dirs mmap] (parse text)
         warper #(warp-to-cube %1 %2 borders)
@@ -186,6 +190,9 @@
                                              mmap
                                              warper)]
     (+ (* 1000 row) (* 4 col) (dir-points direction))))
+
+(t/set-test part2
+            (t/is (= 95291 (part2 (c/get-input "input.txt") [51 1] faces-borders))))
 
 (defn border [v]
   (let [[x1 x2] (first v)

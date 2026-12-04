@@ -1,6 +1,7 @@
 (ns aoc23.day16
   "The Floor Will Be Lava"
-  (:require [core :as c]
+  (:require [clojure.test :as t]
+            [core :as c]
             [clojure.string :as str]))
 
 (def start-coords-and-dir [[-1 0] "➡️"])
@@ -70,8 +71,16 @@
         (count)
         (dec))))
 
+(t/set-test part1
+            (t/is (= 46 (part1 (c/get-input "example.txt"))))
+            (t/is (= 7034 (part1 (c/get-input "input.txt")))))
+
 (defn part2 [inp]
   (->> (edges inp)
        (map #(part1 inp %))
        (reduce max)))
+
+(t/set-test part2
+            (t/is (= 51 (part2 (c/get-input "example.txt"))))
+            (t/is (= 7759 (part2 (c/get-input "input.txt")))))
 

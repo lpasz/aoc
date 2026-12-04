@@ -1,6 +1,7 @@
 (ns aoc23.day09
   "Mirage Maintenance"
-  (:require [clojure.string :as str]
+  (:require [clojure.test :as t]
+            [clojure.string :as str]
             [core :as c]))
 
 (defn- parse-input [inp]
@@ -25,9 +26,16 @@
        (map predict-next)
        (c/sum)))
 
+(t/set-test part1
+            (t/is (= 114 (part1 (c/get-input "example.txt"))))
+            (t/is (= 1974232246 (part1 (c/get-input "input.txt")))))
+
 (defn part2 [inp]
   (->> (parse-input inp)
        (map reverse)
        (map predict-next)
        (c/sum)))
+
+(t/set-test part2
+            (t/is (= 928 (part2 (c/get-input "input.txt")))))
 

@@ -1,6 +1,7 @@
 (ns aoc23.day08
   "Haunted Wasteland"
-  (:require [core :as c]
+  (:require [clojure.test :as t]
+            [core :as c]
             [clojure.string :as str]))
 
 (defn- symbol-to-left-right [inp]
@@ -42,9 +43,18 @@
   (->> (parse-input inp)
        (steps-to-ZZZ)))
 
+(t/set-test part1
+            (t/is (= 2 (part1 (c/get-input "example.txt"))))
+            (t/is (= 6 (part1 (c/get-input "example2.txt"))))
+            (t/is (= 17621 (part1 (c/get-input "input.txt")))))
+
 (defn part2 [inp]
   (let [[left-right symbol-to-left-right-map] (parse-input inp)]
     (->> (get-starting-positions symbol-to-left-right-map)
          (map #(steps-to-XXZ left-right symbol-to-left-right-map %))
          (reduce c/lcm))))
+
+(t/set-test part2
+            (t/is (= 6 (part2 (c/get-input "example3.txt"))))
+            (t/is (= 20685524831999 (part2 (c/get-input "input.txt")))))
 

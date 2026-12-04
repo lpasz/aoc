@@ -1,6 +1,7 @@
 (ns aoc23.day14
   "Parabolic Reflector Dish"
-  (:require [core :as c]))
+  (:require [clojure.test :as t]
+            [core :as c]))
 
 (def directions
   {:north (fn [[x y]] [x (dec y)])
@@ -79,8 +80,16 @@
        (tilt :north)
        (calculate-load-on-north)))
 
+(t/set-test part1
+            (t/is (= 136 (part1 (c/get-input "example.txt"))))
+            (t/is (= 109665 (part1 (c/get-input "input.txt")))))
+
 (defn part2 [input]
   (generate-small-store input 130)
   (->> (calc-from-stored)
        (generate-small-store input)
        (calculate-load-on-north)))
+
+(t/set-test part2
+            (t/is (= 64 (part2 (c/get-input "example.txt"))))
+            (t/is (= 96061 (part2 (c/get-input "input.txt")))))

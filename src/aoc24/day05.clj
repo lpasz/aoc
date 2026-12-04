@@ -1,5 +1,6 @@
 (ns aoc24.day05
-  (:require [core :as c]
+  (:require [clojure.test :as t]
+            [core :as c]
             [clojure.string :as s]))
 
 (defn parse-input [file]
@@ -30,6 +31,10 @@
          (map middle-of-page-num)
          (c/sum))))
 
+(t/set-test part1
+            (t/is (= 7365 (part1 "input.txt")))
+            (t/is (= 143 (part1 "example.txt"))))
+
 (defn part2 [file]
   (let [[rules pages] (parse-input file)]
     (->> pages
@@ -39,4 +44,8 @@
          (map second)
          (map middle-of-page-num)
          (c/sum))))
+
+(t/set-test part2
+            (t/is (= 5770 (part2 "input.txt")))
+            (t/is (= 123 (part2 "example.txt"))))
 

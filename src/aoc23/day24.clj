@@ -1,6 +1,8 @@
 (ns aoc23.day24
   "Never Tell Me The Odds"
-  (:require [clojure.string :as s]))
+  (:require [clojure.test :as t]
+            [core :as c]
+            [clojure.string :as s]))
 
 (defn in-range [s f [x y]]
   (and (<= s x f) (<= s y f)))
@@ -133,6 +135,10 @@
        (filter rng)
        (count)))
 
+(t/set-test part1
+            (t/is (= 2 (part1 (c/get-input "example.txt") exp1-rng)))
+            (t/is (= 12740 (part1 (c/get-input "input.txt") part1-rng))))
+
 (defn part2
   "Uses a technique that presumes that the rock is a static point, and changes the velocities of the hailstones
    from the lower to upper bounds of available velocities. 
@@ -146,5 +152,9 @@
         [x y _ _] (relative-rock-finding raw-xy)
         [_ z _ _] (relative-rock-finding raw-xz)]
     (+ x y z)))
+
+(t/set-test part2
+            (t/is (= 47 (part2 (c/get-input "example.txt"))))
+            (t/is (= 741991571910536 (part2 (c/get-input "input.txt")))))
 
 

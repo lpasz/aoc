@@ -1,6 +1,7 @@
 (ns aoc23.day15
   "Lens Library"
-  (:require [core :as c]
+  (:require [clojure.test :as t]
+            [core :as c]
             [clojure.string :as str]))
 
 (defn- hash-calc [char hash-acc]
@@ -47,6 +48,10 @@
        (map hash-str)
        (c/sum)))
 
+(t/set-test part1
+            (t/is (= 1320 (part1 (c/get-input "example.txt"))))
+            (t/is (= 517965 (part1 (c/get-input "input.txt")))))
+
 
 (defn part2 [input]
   (->> (str/split input #"\n|,")
@@ -58,6 +63,10 @@
        ;; calculate the focal power
        (mapcat #(map-indexed (fn [slot [_key box focal]]  (* (inc box) (inc slot) focal))  %))
        (c/sum)))
+
+(t/set-test part2
+            (t/is (= 145 (part2 (c/get-input "example.txt"))))
+            (t/is (= 267372 (part2 (c/get-input "input.txt")))))
 
 
 

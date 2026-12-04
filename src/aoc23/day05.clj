@@ -1,6 +1,7 @@
 (ns aoc23.day05
   "If You Give A Seed A Fertilizer"
-  (:require [clojure.string :as str]
+  (:require [clojure.test :as t]
+            [clojure.string :as str]
             [core :as c]))
 
 (defn- in-between-range [[start range-size]]
@@ -108,6 +109,10 @@
   (->> (parse-input input)
        (c/then [x] (closest-spot (:seeds x) x))))
 
+(t/set-test part1
+            (t/is (= 35 (part1 (c/get-input "example.txt"))))
+            (t/is (= 323142486 (part1 (c/get-input "input.txt")))))
+
 (defn part2
   ([input] (part2 input 1))
   ([input steps]
@@ -120,4 +125,8 @@
           (map #(seed-to-location % almanaque))
           (sort)
           (first)))))
+
+(t/set-test part2
+            (t/is (= 46 (part2 (c/get-input "example.txt") 1)))
+            (t/is (= 79874951 (part2 (c/get-input "input.txt") 5000))))
 

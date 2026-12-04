@@ -1,5 +1,6 @@
 (ns aoc24.day19
-  (:require [core :as c]
+  (:require [clojure.test :as t]
+            [core :as c]
             [clojure.string :as s]))
 
 (defn possible-towel? [acc pattern towels]
@@ -25,6 +26,10 @@
          ;; (c/reject zero?)
          (count))))
 
+(t/set-test part1
+            (t/is (= 242 (part1 "input.txt")))
+            (t/is (= 6 (part1 "example.txt"))))
+
 (def count-towel-combinations
   ;; it took a long time for me to get this right, basically because the return value of the memoize was a list of things
   ;; make the return value simple so you can trully benefit from memoize
@@ -48,6 +53,10 @@
     (->> patterns
          (map #(count-towel-combinations % (in-pattern % towels)))
          (c/sum))))
+
+(t/set-test part2
+            (t/is (= 595975512785325 (part2 "input.txt")))
+            (t/is (= 16 (part2 "example.txt"))))
 
 
 

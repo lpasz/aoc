@@ -1,5 +1,6 @@
 (ns aoc15.day21
-  (:require [core :as c]))
+  (:require [clojure.test :as t]
+            [core :as c]))
 
 (def me {:hp 100 :dmg 0 :armor 0})
 
@@ -43,6 +44,9 @@
           me-died? {:lost (:cost me)}
           :else (battle boss me))))
 
+(t/set-test battle
+            (t/is (= {:won 0} (battle {:hp 12 :dmg 7 :armor 2} {:hp 8 :dmg 5 :armor 5 :cost 0}))))
+
 (defn attempt-all-weapons-in-battle [me boss]
   (for [weapon (:weapons items)
         armor (:armors items)
@@ -67,9 +71,15 @@
        (keep :won)
        (apply min)))
 
+(t/set-test part1
+            (t/is (= 91 (part1 "input.txt"))))
+
 (defn part2 [file]
   (->> (get-boss file)
        (attempt-all-weapons-in-battle me)
        (keep :lost)
        (apply max)))
+
+(t/set-test part2
+            (t/is (= 158 (part2 "input.txt"))))
 

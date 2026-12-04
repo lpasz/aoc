@@ -1,6 +1,7 @@
 (ns aoc23.day10
   "Pipe Maze"
-  (:require [core :as c]))
+  (:require [clojure.test :as t]
+            [core :as c]))
 
 (defn- find-start [mtx]
   (->> mtx
@@ -50,12 +51,24 @@
         pipe-loop-points (find-pipe-loop mtx (find-start mtx))]
     (quot (count pipe-loop-points) 2)))
 
+(t/set-test part1
+            (t/is (= 4 (part1 (c/get-input "example.txt"))))
+            (t/is (= 8 (part1 (c/get-input "example2.txt"))))
+            (t/is (= 7005 (part1 (c/get-input "input.txt")))))
+
 (defn part2 [inp]
   (let [mtx (c/to-matrix inp)
         pipe-loop-points (find-pipe-loop mtx (find-start mtx))
         pipe-loop-area (c/shoelaces-formula-area pipe-loop-points)
         points-inside-loop (c/pick-theorem-internal-points pipe-loop-area (count pipe-loop-points))]
     points-inside-loop))
+
+(t/set-test part2
+            (t/is (= 1 (part2 (c/get-input "example.txt"))))
+            (t/is (= 1 (part2 (c/get-input "example2.txt"))))
+            (t/is (= 4 (part2 (c/get-input "example3.txt"))))
+            (t/is (= 8 (part2 (c/get-input "example4.txt"))))
+            (t/is (= 417 (part2 (c/get-input "input.txt")))))
 
 (comment
   (assert (= 4 (part1 example)))

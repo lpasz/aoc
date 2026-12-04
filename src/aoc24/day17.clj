@@ -1,6 +1,6 @@
 (ns aoc24.day17
-  (:require
-   [clojure.string :as s]
+  (:require [clojure.test :as t]
+            [clojure.string :as s]
    [core :as c]))
 
 (defn operand [operand [r1 r2 r3]]
@@ -32,6 +32,10 @@
 (defn part1 [file]
   (let [[regs ins] (parse-input file)]
     (apply-ins 0 regs ins [])))
+
+(t/set-test part1
+            (t/is (= [6 5 4 7 1 6 0 3 1] (part1 "input.txt")))
+            (t/is (= [4 6 3 5 6 3 5 2 1 0] (part1 "example.txt"))))
 
 ;; this is the same as before, but only for my input.
 (defn my-input-machine
@@ -80,4 +84,7 @@
       (reverse-machine 0)
       (sort)
       (first)))
+
+(t/set-test part2
+            (t/is (= 106086382266778 (part2))))
 

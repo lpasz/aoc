@@ -1,5 +1,6 @@
 (ns aoc24.day02
-  (:require [core :as c]
+  (:require [clojure.test :as t]
+            [core :as c]
             [clojure.string :as s]))
 
 (defn safe? [[n1 n2 :as nums]]
@@ -19,6 +20,10 @@
        (filter safe?)
        (count)))
 
+(t/set-test part1
+            (t/is (= 670 (part1 "input.txt")))
+            (t/is (= 2 (part1 "example.txt"))))
+
 (defn remove-at [n coll]
   (concat (subvec coll 0 (dec n)) (subvec coll n (count coll))))
 
@@ -31,6 +36,10 @@
   (->> (parse-input file)
        (filter safe-even-without-one?)
        (count)))
+
+(t/set-test part2
+            (t/is (= 700 (part2 "input.txt")))
+            (t/is (= 4 (part2 "example.txt"))))
 
 
 

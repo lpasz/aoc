@@ -1,5 +1,7 @@
 (ns aoc22.day09
-  (:require [clojure.string :as s]))
+  (:require [clojure.test :as t]
+            [core :as c]
+            [clojure.string :as s]))
 
 (defn move-tail [[hx hy] [tx ty]]
   (let [diff [(- hx tx) (- hy ty)]
@@ -97,6 +99,9 @@
        (last)
        (count)))
 
+(t/set-test part1
+            (t/is (= 5735 (part1 (c/get-input "input.txt")))))
+
 (defn part2 [text]
   (->> (parse-input text)
        (reduce (fn [[curr-pos visited] next-h-move]
@@ -105,5 +110,8 @@
                [(repeat 10 [1 1]) #{[1 1]}])
        (last)
        (count)))
+
+(t/set-test part2
+            (t/is (= 2478 (part2 (c/get-input "input.txt")))))
 
 

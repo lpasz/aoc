@@ -1,5 +1,6 @@
 (ns aoc15.day19
-  (:require [core :as c]
+  (:require [clojure.test :as t]
+            [core :as c]
             [clojure.string :as s]))
 
 (defn prepare-input [file]
@@ -42,6 +43,10 @@
   (let [[reps text] (prepare-input file)]
     (count (calibrated reps text))))
 
+(t/set-test part1
+            (t/is (= 4 (part1 "example.txt")))
+            (t/is (= 535 (part1 "input.txt"))))
+
 (defn sorter [[_ ^String a] [_ ^String b]]
   (let [cmp1 (compare (.length a) (.length b))]
     (if (zero? cmp1)
@@ -73,4 +78,8 @@
                                    (c/inc-range 1 cnt)))))
                             rest
                             reps)))))))))
+
+(t/set-test part2
+            (t/is (= 6 (part2 "example2.txt")))
+            (t/is (= 212 (part2 "input.txt"))))
 

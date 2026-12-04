@@ -1,5 +1,6 @@
 (ns aoc15.day08
-  (:require [core :as c]
+  (:require [clojure.test :as t]
+            [core :as c]
             [clojure.string :as s]))
 
 (defn- cnt1 [t]
@@ -18,6 +19,9 @@
        (map (fn [line] (- (count line) (cnt1 line))))
        (c/sum)))
 
+(t/set-test part1
+            (t/is (= 1342 (part1 "input.txt"))))
+
 (defn- cnt2 [t]
   (-> t
       (s/replace "\\" "\\\\")
@@ -32,3 +36,6 @@
        (s/split-lines)
        (map (fn [line] (- (cnt2 line) (count line))))
        (c/sum)))
+
+(t/set-test part2
+            (t/is (= 2074 (part2 "input.txt"))))

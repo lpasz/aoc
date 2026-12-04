@@ -1,5 +1,6 @@
 (ns aoc24.day24
-  (:require [core :as c]
+  (:require [clojure.test :as t]
+            [core :as c]
             [clojure.string :as s]))
 
 (defn parse-input [file]
@@ -53,6 +54,10 @@
                   (recur z-rest (conj r (m (keyword (str "z" z-num)))))))))))
        (apply str)
        (#(Long/parseLong % 2))))
+
+(t/set-test part1
+            (t/is (= 2024 (part1 "example.txt")))
+            (t/is (= 66055249060558 (part1 "input.txt"))))
 
 (defn make-key [letter n]
   (keyword (str letter (format "%02d" n))))

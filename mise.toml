@@ -1,3 +1,6 @@
 [tools]
 java = "temurin-25"
 clojure = "1.12.7.1681"
+
+[tasks.repl]
+run = "sh ~/.config/helix/repl.sh"

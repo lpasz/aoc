@@ -1,5 +1,6 @@
 (ns aoc15.day11
-  (:require [core :as c]))
+  (:require [clojure.test :as t]
+            [core :as c]))
 
 (def letter-trios (into (sorted-set) (map vec (partition 3 1 c/alphabet))))
 
@@ -34,7 +35,13 @@
        (first)
        (apply str)))
 
+(t/set-test part1
+            (t/is (= "hepxxyzz" (part1 "hepxcrrq"))))
+
 (defn part2 [file]
   (->> (next-valid-password file)
        (second)
        (apply str)))
+
+(t/set-test part2
+            (t/is (= "heqaabcc" (part2 "hepxcrrq"))))

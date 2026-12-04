@@ -1,6 +1,7 @@
 (ns aoc23.day18
   "Lavaduct Lagoon"
-  (:require [core :as c]
+  (:require [clojure.test :as t]
+            [core :as c]
             [clojure.string :as str]))
 
 (defn- move [[x y] n dir]
@@ -48,10 +49,18 @@
   (->> (parse-input inp)
        (calc-lava-area)))
 
+(t/set-test part1
+            (t/is (= 62 (part1 (c/get-input "example.txt"))))
+            (t/is (= 62573 (part1 (c/get-input "input.txt")))))
+
 (defn part2 [inp]
   (->> (parse-input inp)
        (map last)
        (calc-lava-area)))
+
+(t/set-test part2
+            (t/is (= 952408144115 (part2 (c/get-input "example.txt"))))
+            (t/is (= 54662804037719 (part2 (c/get-input "input.txt")))))
 
 (comment
   (assert (= 62 (part1 example)))

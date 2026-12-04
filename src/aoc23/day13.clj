@@ -1,6 +1,7 @@
 (ns aoc23.day13
   "Point of Incidence"
-  (:require [core :as c]
+  (:require [clojure.test :as t]
+            [core :as c]
             [clojure.string :as str]))
 
 (defn- reflection? [idx-mtx idx1 line1 idx2 line2]
@@ -60,5 +61,13 @@
        (c/sum)))
 
 (defn part1 [input] (part input reflection?))
+
+(t/set-test part1
+            (t/is (= 405 (part1 (c/get-input "example.txt"))))
+            (t/is (= 29846 (part1 (c/get-input "input.txt")))))
 (defn part2 [input] (part input reflection-diff?))
+
+(t/set-test part2
+            (t/is (= 400 (part2 (c/get-input "example.txt"))))
+            (t/is (= 25401 (part2 (c/get-input "input.txt")))))
 

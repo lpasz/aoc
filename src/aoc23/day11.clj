@@ -1,6 +1,7 @@
 (ns aoc23.day11
   "Cosmic Expansion"
-  (:require [core :as c]
+  (:require [clojure.test :as t]
+            [core :as c]
             [clojure.string :as str]))
 
 (defn- parse-input [inp]
@@ -62,5 +63,12 @@
 (defn part1 [input]
   (sum-galaxy-distances input 2))
 
+(t/set-test part1
+            (t/is (= 374 (part1 (c/get-input "example.txt"))))
+            (t/is (= 9648398 (part1 (c/get-input "input.txt")))))
+
 (defn part2 [input]
   (sum-galaxy-distances input 1000000))
+
+(t/set-test part2
+            (t/is (= 618800410814 (part2 (c/get-input "input.txt")))))

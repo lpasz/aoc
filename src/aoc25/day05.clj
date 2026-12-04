@@ -1,5 +1,6 @@
 (ns aoc25.day05
-  (:require [core :as c]
+  (:require [clojure.test :as t]
+            [core :as c]
             [clojure.string :as str]))
 
 (defn parse [file-path]
@@ -17,6 +18,10 @@
          (filter (fn [id] (some (fn [[n1 n2]] (<= n1 id n2)) fresh-id-rng)))
          (count))))
 
+(t/set-test part1
+            (t/is (= 3 (part1 "example.txt")))
+            (t/is (= 733 (part1 "input.txt"))))
+
 (defn part2 [file-path]
   (let [[fresh-id-rng _ids] (parse file-path)]
     (->> fresh-id-rng
@@ -32,3 +37,7 @@
                  '())
          (map (fn [[n1 n2]] (inc (- n2 n1))))
          (c/sum))))
+
+(t/set-test part2
+            (t/is (= 14 (part2 "example.txt")))
+            (t/is (= 345821388687084 (part2 "input.txt"))))

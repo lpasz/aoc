@@ -1,5 +1,6 @@
 (ns aoc24.day16
-  (:require [core :as c]))
+  (:require [clojure.test :as t]
+            [core :as c]))
 
 (def rotations
   {:->   [[:-> 1]   [:up 1001] [:down 1001]]
@@ -54,6 +55,11 @@
          (sort-by first)
          (ffirst))))
 
+(t/set-test part1
+            (t/is (= 107512 (part1 "input.txt")))
+            (t/is (= 7036 (part1 "example.txt")))
+            (t/is (= 11048 (part1 "example2.txt"))))
+
 (defn part2 [file]
   (let [mtx (c/to-matrix (c/get-input file))
         start-at (c/find-matrix-coord-of mtx \S)
@@ -68,4 +74,9 @@
          (concat [ends-at])
          (set)
          (count))))
+
+(t/set-test part2
+            (t/is (= 561 (part2 "input.txt")))
+            (t/is (= 45 (part2 "example.txt")))
+            (t/is (= 64 (part2 "example2.txt"))))
 

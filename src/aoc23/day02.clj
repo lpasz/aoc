@@ -1,6 +1,7 @@
 (ns aoc23.day02
   "Cube Conundrum"
-  (:require [clojure.string :as str]
+  (:require [clojure.test :as t]
+            [clojure.string :as str]
             [core :as c]))
 
 (def can-possibly-contain-cubes {:red 12 :green 13 :blue 14})
@@ -45,11 +46,19 @@
        (map first)
        (apply +)))
 
+(t/set-test part1
+            (t/is (= 8 (part1 (c/get-input "example.txt"))))
+            (t/is (= 2317 (part1 (c/get-input "input.txt")))))
+
 (defn part2 [inp]
   (->> (str/split-lines inp)
        (map to-id-and-bag-turns)
        (map power-of-cubes)
        (apply +)))
+
+(t/set-test part2
+            (t/is (= 2286 (part2 (c/get-input "example.txt"))))
+            (t/is (= 74804 (part2 (c/get-input "input.txt")))))
 
 
 

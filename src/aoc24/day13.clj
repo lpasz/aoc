@@ -1,5 +1,6 @@
 (ns aoc24.day13
-  (:require [core :as c]
+  (:require [clojure.test :as t]
+            [core :as c]
             [clojure.string :as s]))
 
 (defn parse-input [file]
@@ -20,6 +21,10 @@
   (->> (parse-input file)
        (calculate-token-cost)))
 
+(t/set-test part1
+            (t/is (= 34787 (part1 "input.txt")))
+            (t/is (= 480 (part1 "example.txt"))))
+
 (defn add [[a b p]]
   [a b (mapv #(+ 10000000000000 %) p)])
 
@@ -27,4 +32,8 @@
   (->> (parse-input file)
        (map add)
        (calculate-token-cost)))
+
+(t/set-test part2
+            (t/is (= 85644161121698N (part2 "input.txt")))
+            (t/is (= 875318608908N (part2 "example.txt"))))
 

@@ -1,6 +1,7 @@
 (ns aoc23.day21
   "Step Counter"
-  (:require [core :as c]
+  (:require [clojure.test :as t]
+            [core :as c]
             [clojure.set :as set]))
 
 (defn remap [n nmax]
@@ -52,7 +53,13 @@
 (defn part1 [input]
   (first (part input 64)))
 
+(t/set-test part1
+            (t/is (= 3776 (part1 (c/get-input "input.txt")))))
+
 (defn part2 [input]
   (let [[a b c] (abc input)]
     (calc max-visited-gardens a b c)))
+
+(t/set-test part2
+            (t/is (= 625587097150084 (part2 (c/get-input "input.txt")))))
 

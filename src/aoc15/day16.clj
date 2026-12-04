@@ -1,5 +1,6 @@
 (ns aoc15.day16
-  (:require [core :as c]))
+  (:require [clojure.test :as t]
+            [core :as c]))
 
 (def aunt-sue {:children 3
                :cats 7
@@ -30,6 +31,9 @@
                       (every? true?))))
        (ffirst)))
 
+(t/set-test part1
+            (t/is (= 40 (part1 "input.txt"))))
+
 (defn part2 [file]
   (->> (parse-input file)
        (filter (fn [[_sue-number sue-items]]
@@ -46,5 +50,8 @@
                                false)))
                       (every? true?))))
        (ffirst)))
+
+(t/set-test part2
+            (t/is (= 241 (part2 "input.txt"))))
 
 (part2 "input.txt")

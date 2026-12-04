@@ -1,5 +1,6 @@
 (ns aoc24.day25
-  (:require [core :as c]
+  (:require [clojure.test :as t]
+            [core :as c]
             [clojure.set :as set]
             [clojure.string :as s]))
 
@@ -35,3 +36,7 @@
          (flatten)
          (filter true?)
          (count))))
+
+(t/set-test part1
+            (t/is (= 3671 (part1 "input.txt")))
+            (t/is (= 3 (part1 "example.txt"))))

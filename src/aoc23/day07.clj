@@ -1,6 +1,7 @@
 (ns aoc23.day07
   "Camel Cards"
-  (:require [clojure.string :as str]
+  (:require [clojure.test :as t]
+            [clojure.string :as str]
             [core :as c]))
 
 (def card-to-int
@@ -119,10 +120,18 @@
        (map #(* (:bid %) (:rank %)))
        (apply +)))
 
+(t/set-test part1
+            (t/is (= 6440 (part1 (c/get-input "example.txt"))))
+            (t/is (= 250453939 (part1 (c/get-input "input.txt")))))
+
 (defn part2 [inp]
   (->> (parse-part2 inp)
        (sort type-of-hand-and-strongest-card)
        (map-indexed (fn [idx cards] (assoc cards :rank (inc idx))))
        (map #(* (:bid %) (:rank %)))
        (apply +)))
+
+(t/set-test part2
+            (t/is (= 5905 (part2 (c/get-input "example.txt"))))
+            (t/is (= 248652697 (part2 (c/get-input "input.txt")))))
 
