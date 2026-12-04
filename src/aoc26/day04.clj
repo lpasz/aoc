@@ -17,7 +17,7 @@
 
 (defn smallest-intruction [line]
   (let [k (known line)]
-    (->> (c/inc-range 1 (count line)) 
+    (->> (c/inc-range 1 (count line))
          (filter #(fit? (group k %)))
          (first))))
 
@@ -29,11 +29,14 @@
 
 (t/set-test part1
             (t/is (= 16 (part1 "example.txt")))
-  (t/is (= :boom (part1 "input.txt")))
-            )
+            (t/is (= 7862 (part1 "input.txt"))))
 
-; (defn part2 [file-path] :part2)
+(defn part2 [file-path]
+  (->> (c/get-input file-path)
+       (s/split-lines)
+       (apply str)
+       (smallest-intruction)))
 
-; (t/set-test part2
-;   (t/is (= :boom (part2 "example.txt")))
-;   (t/is (= :boom (part2 "input.txt"))))
+(t/set-test part2
+            (t/is (= 16 (part2 "example2.txt")))
+            (t/is (= 1749 (part2 "input.txt"))))
