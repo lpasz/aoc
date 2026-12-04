@@ -1,5 +1,6 @@
 (ns aoc24.day14
-  (:require [core :as c]))
+  (:require [clojure.test :as t]
+            [core :as c]))
 
 (defn position-after-seconds
   "Give the position of the robot after n second"
@@ -46,6 +47,9 @@
   (let [size [101 103]]
     (->> (simulate-movement file size 100)
          (quadrant-calc size))))
+
+(t/set-test part1
+            (t/is (= 211773366 (part1 "input.txt"))))
 
 (defn xmas-tree?
   "It form a box outside of the xmas tree, we are looking for that straight line
@@ -113,3 +117,6 @@
                   (c/print-matrix))
               cnt)
             (recur (inc cnt) new-positions)))))))
+
+(t/set-test part2
+            (t/is (= 7344 (part2 "input.txt"))))

@@ -1,6 +1,7 @@
 (ns aoc23.day19
   "Aplenty"
-  (:require [core :as c]
+  (:require [clojure.test :as t]
+            [core :as c]
             [clojure.string :as str]))
 
 (defn parse-items [items]
@@ -81,6 +82,10 @@
          (mapcat vals)
          (c/sum))))
 
+(t/set-test part1
+            (t/is (= 19114 (part1 (c/get-input "example.txt"))))
+            (t/is (= 575412 (part1 (c/get-input "input.txt")))))
+
 (defn part2 [inp]
   (->> (parse-input inp)
        (first)
@@ -89,4 +94,8 @@
        (map vals)
        (map #(reduce (fn [acc [lo hi]] (* acc (inc (- hi  lo)))) 1 %))
        (c/sum)))
+
+(t/set-test part2
+            (t/is (= 167409079868000 (part2 (c/get-input "example.txt"))))
+            (t/is (= 126107942006821 (part2 (c/get-input "input.txt")))))
 

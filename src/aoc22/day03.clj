@@ -1,5 +1,7 @@
 (ns aoc22.day03
-  (:require [clojure.string :as s]
+  (:require [clojure.test :as t]
+            [core :as c]
+            [clojure.string :as s]
             [clojure.set :as set]))
 
 (def priorities (into {} (mapcat (fn [i] [[(char (+ i (int \a))) (+ i 1)]
@@ -22,9 +24,17 @@
   (->> (s/split-lines text)
        (reduce #(+ %1 (-> %2 split-in-half priority-of-intersection)) 0)))
 
+(t/set-test part1
+            (t/is (= 157 (part1 (c/get-input "example.txt"))))
+            (t/is (= 7980 (part1 (c/get-input "input.txt")))))
+
 (defn part2 [text]
   (->> (s/split-lines text)
        (partition 3)
        (reduce #(+ %1 (priority-of-intersection %2)) 0)))
+
+(t/set-test part2
+            (t/is (= 70 (part2 (c/get-input "example.txt"))))
+            (t/is (= 2881 (part2 (c/get-input "input.txt")))))
 
 

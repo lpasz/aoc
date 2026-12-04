@@ -1,5 +1,6 @@
 (ns aoc22.day19
-  (:require [core :as c]
+  (:require [clojure.test :as t]
+            [core :as c]
             [clojure.string :as s]))
 
 (defonce ex-inp (c/get-input "input.txt"))
@@ -112,6 +113,12 @@
 (defn part1 [bp]
   (make-blueprints bp 24 500))
 
+(t/set-test part1
+            (t/is (= 1346 (part1 blueprints))))
+
 (defn part2 [bp]
   (apply * (map #(max-geodes %1 32 100) (take 3 bp))) ;; 7644
   )
+
+(t/set-test part2
+            (t/is (= 7644 (part2 blueprints))))

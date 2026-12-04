@@ -1,5 +1,6 @@
 (ns aoc15.day20
-  (:require [core :as c]))
+  (:require [clojure.test :as t]
+            [core :as c]))
 
 (defn all-sums [safe]
   (reduce (fn [acc e]
@@ -20,6 +21,9 @@
          (filter (fn [[_k v]] (>= v number)))
          (ffirst))))
 
+(t/set-test part1
+            (t/is (= 776160 (part1 "input.txt"))))
+
 (defn all-sums2 [safe]
   (reduce (fn [acc e]
             (reduce (fn [acc n]
@@ -39,4 +43,7 @@
     (->> (all-sums2 safe-ceil)
          (filter (fn [[_k v]] (>= v number)))
          (ffirst))))
+
+(t/set-test part2
+            (t/is (= 786240 (part2 "input.txt"))))
 

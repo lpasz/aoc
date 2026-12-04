@@ -1,5 +1,6 @@
 (ns aoc25.day04
-  (:require [core :as c]))
+  (:require [clojure.test :as t]
+            [core :as c]))
 
 (defn parse [file]
   (->> file
@@ -24,6 +25,10 @@
     (->> (fork-liftable mtx)
          (count))))
 
+(t/set-test part1
+            (t/is (= 13 (part1 "example.txt")))
+            (t/is (= 1502 (part1 "input.txt"))))
+
 (defn part2 [file]
   (let [mtx (parse file)]
     (loop [mtx mtx
@@ -37,4 +42,8 @@
         (if (zero? to-fork-cnt)
           cnt
           (recur after-forked cnt))))))
+
+(t/set-test part2
+            (t/is (= 43 (part2 "example.txt")))
+            (t/is (= 9083 (part2 "input.txt"))))
 

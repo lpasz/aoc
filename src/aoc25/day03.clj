@@ -1,5 +1,6 @@
 (ns aoc25.day03
-  (:require [core :as c]
+  (:require [clojure.test :as t]
+            [core :as c]
             [clojure.string :as s]))
 
 (defn parse-input [file]
@@ -39,5 +40,13 @@
          (c/sum))))
 
 (defn part1 [file] (max-jolts file 2))
+
+(t/set-test part1
+            (t/is (= 357 (part1 "example.txt")))
+            (t/is (= 17193 (part1 "input.txt"))))
 (defn part2 [file] (max-jolts file 12))
+
+(t/set-test part2
+            (t/is (= 3121910778619 (part2 "example.txt")))
+            (t/is (= 171297349921310 (part2 "input.txt"))))
 

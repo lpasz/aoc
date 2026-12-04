@@ -1,5 +1,6 @@
 (ns aoc15.day22
-  (:require [core :as c]))
+  (:require [clojure.test :as t]
+            [core :as c]))
 
 (def boss {:hp 58 :dmg 9})
 (def me {:hp 50 :mana 500 :consumed-mana 0 :armor 0})
@@ -108,5 +109,14 @@
         (if-let [r (results me boss)]
           {:result r :world world}
           world)))))
+
+(t/set-test player-round
+            (t/is (= {:me {:hp 10 :armor 0 :mana 77 :consumed-mana 173}
+                      :boss {:hp 13 :dmg 8}
+                      :effects [{:name :poison :lasts 6 :type :every-turn :dmg 3}]}
+                     (player-round {:me {:hp 10 :armor 0 :mana 250 :consumed-mana 0}
+                                    :boss {:hp 13 :dmg 8}
+                                    :effects []}
+                                   (:poison magics)))))
 
 

@@ -1,5 +1,6 @@
 (ns aoc24.day10
-  (:require [core :as c]))
+  (:require [clojure.test :as t]
+            [core :as c]))
 
 (defn all-peaks-starting-from [[coord n] path mtx]
   (if (= 9 n (count path))
@@ -25,5 +26,13 @@
 (defn part1 [file]
   (-> file (unique-peaks-by :peak-coord)))
 
+(t/set-test part1
+            (t/is (= 538 (part1 "input.txt")))
+            (t/is (= 36 (part1 "example.txt"))))
+
 (defn part2 [file]
   (-> file (unique-peaks-by :peak-path)))
+
+(t/set-test part2
+            (t/is (= 1110 (part2 "input.txt")))
+            (t/is (= 81 (part2 "example.txt"))))

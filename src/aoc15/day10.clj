@@ -1,5 +1,6 @@
 (ns aoc15.day10
-  (:require [core :as c]))
+  (:require [clojure.test :as t]
+            [core :as c]))
 
 (defn look-say [s]
   (->> (partition-by identity s)
@@ -16,6 +17,12 @@
 (defn part1 [file]
   (count (look-say-rounds 40 (c/get-input file))))
 
+(t/set-test part1
+            (t/is (= 492982 (part1 "input.txt"))))
+
 (defn part2 [file]
   (count (look-say-rounds 50 (c/get-input file))))
+
+(t/set-test part2
+            (t/is (= 6989950 (part2 "input.txt"))))
 

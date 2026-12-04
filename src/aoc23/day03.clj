@@ -1,6 +1,7 @@
 (ns aoc23.day03
   "Gear Ratios"
-  (:require [clojure.string :as str]
+  (:require [clojure.test :as t]
+            [clojure.string :as str]
             [core :as c]
             [clojure.set :as set]))
 
@@ -80,9 +81,17 @@
        (keep-part-numbers)
        (apply +)))
 
+(t/set-test part1
+            (t/is (= 4361 (part1 (c/get-input "example.txt"))))
+            (t/is (= 533775 (part1 (c/get-input "input.txt")))))
+
 (defn part2 [inp]
   (->> (parse-input inp)
        (keep-gears-that-multiply-2-numbers)
        (apply +)))
+
+(t/set-test part2
+            (t/is (= 467835 (part2 (c/get-input "example.txt"))))
+            (t/is (= 78236071 (part2 (c/get-input "input.txt")))))
 
   

@@ -1,5 +1,6 @@
 (ns aoc24.day09
-  (:require [core :as c]))
+  (:require [clojure.test :as t]
+            [core :as c]))
 
 (defn free-space-right [memory]
   (let [[free-idx space] (->> memory
@@ -28,6 +29,10 @@
        (c/reject #(= \. %))
        (map-indexed #(* %1 %2))
        (c/sum)))
+
+(t/set-test part1
+            (t/is (= 6430446922192 (part1 "input.txt")))
+            (t/is (= 1928 (part1 "example.txt"))))
 
 (defn free-space-in-blocks-right [acc]
   (loop [itms (reverse acc)
@@ -67,4 +72,8 @@
        (c/reject #(= \. (second %)))
        (map (fn [[a b]] (* a b)))
        (c/sum)))
+
+(t/set-test part2
+            (t/is (= 6460170593016 (part2 "input.txt")))
+            (t/is (= 2858 (part2 "example.txt"))))
 

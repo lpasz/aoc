@@ -1,6 +1,7 @@
 (ns aoc23.day20
   "Pulse Propagation"
-  (:require [core :as c]))
+  (:require [clojure.test :as t]
+            [core :as c]))
 
 (def high-pulse? true?)
 (def low-pulse? false?)
@@ -98,9 +99,17 @@
        (vals)
        (c/product)))
 
+(t/set-test part1
+            (t/is (= 32000000 (part1 (c/get-input "example.txt"))))
+            (t/is (= 11687500 (part1 (c/get-input "example2.txt"))))
+            (t/is (= 787056720 (part1 (c/get-input "input.txt")))))
+
 (defn part2 [inp]
   (->> (range 1 (inc 4000))
        (reduce press-button [(parse-input inp) {:high 0 :low 0} {}])
        (last)
        (vals)
        (reduce c/lcm)))
+
+(t/set-test part2
+            (t/is (= 212986464842911 (part2 (c/get-input "input.txt")))))

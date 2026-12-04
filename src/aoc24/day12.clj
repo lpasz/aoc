@@ -1,5 +1,6 @@
 (ns aoc24.day12
-  (:require [core :as c]))
+  (:require [clojure.test :as t]
+            [core :as c]))
 
 (defn find-area [[coords garden] mtx]
   (loop [ncoords [coords]
@@ -44,6 +45,10 @@
        (map #(* (:area %) (:perimeter %)))
        (c/sum)))
 
+(t/set-test part1
+            (t/is (= 1449902 (part1 "input.txt")))
+            (t/is (= 1930 (part1 "example.txt"))))
+
 (defn by-direction-sorter [dir]
   (fn [[x1 y1] [x2 y2]]
     (if (#{:up :down} dir)
@@ -80,4 +85,8 @@
                      (c/sum)
                      (* area))))
          (c/sum))))
+
+(t/set-test part2
+            (t/is (= 908042 (part2 "input.txt")))
+            (t/is (= 1206 (part2 "example.txt"))))
 

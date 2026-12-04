@@ -1,11 +1,15 @@
 (ns aoc15.day12
-  (:require [core :as c]
+  (:require [clojure.test :as t]
+            [core :as c]
             [clojure.data.json :as json]))
 
 (defn part1 [file]
   (->> (c/get-input file)
        (c/extract-numbers)
        (c/sum)))
+
+(t/set-test part1
+            (t/is (= 111754 (part1 "input.txt"))))
 
 (defn key-or-val-red? [json]
   (or (contains? json "red")
@@ -30,3 +34,6 @@
   (->> (c/get-input file)
        (json/read-str)
        (keep-nums-in-non-red-maps)))
+
+(t/set-test part2
+            (t/is (= 65402 (part2 "input.txt"))))

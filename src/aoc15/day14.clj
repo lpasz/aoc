@@ -1,5 +1,6 @@
 (ns aoc15.day14
-  (:require [core :as c]))
+  (:require [clojure.test :as t]
+            [core :as c]))
 
 (defn parse-input [file]
   (->> (c/get-input file)
@@ -23,6 +24,9 @@
        (map (partial simulate-run 2503))
        (apply max)))
 
+(t/set-test part1
+            (t/is (= 2696 (part1 "input.txt"))))
+
 (defn part2
   ([file]
    (part2 file 2503))
@@ -39,4 +43,7 @@
                          (map first))))
           (frequencies)
           (c/max-by second)))))
+
+(t/set-test part2
+            (t/is (= 1084 (part2 "input.txt"))))
 

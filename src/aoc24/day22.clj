@@ -1,5 +1,6 @@
 (ns aoc24.day22
-  (:require [core :as c]))
+  (:require [clojure.test :as t]
+            [core :as c]))
 
 (defn prune ^long [^long secret-num]
   (mod secret-num 16777216))
@@ -43,6 +44,10 @@
        (pmap #(secret-number-after-nth 2000 %))
        (c/sum)))
 
+(t/set-test part1
+            (t/is (= 13234715490 (part1 "input.txt")))
+            (t/is (= 37327623 (part1 "example.txt"))))
+
 (defn get-prices [^long n nums]
   (pmap #(prices-on-next-nth n %) nums))
 
@@ -75,4 +80,8 @@
        (get-price-changes)
        (get-price-after-4-changes)
        (find-most-bananas-across-all-vendors)))
+
+(t/set-test part2
+            (t/is (= 1490 (part2 "input.txt")))
+            (t/is (= 23 (part2 "example2.txt"))))
 

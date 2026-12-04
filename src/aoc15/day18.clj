@@ -1,5 +1,6 @@
 (ns aoc15.day18
-  (:require [core :as c]))
+  (:require [clojure.test :as t]
+            [core :as c]))
 
 (defn neighbours-on [mtx coord]
   (->> (c/around coord)
@@ -27,6 +28,9 @@
        (c/filter-by-value #{\#})
        (count)))
 
+(t/set-test part1
+            (t/is (= 768 (part1 "input.txt"))))
+
 (defn part2 [file]
   (->> (c/get-input file)
        (c/to-matrix)
@@ -34,3 +38,6 @@
        (c/then [coll] (nth coll 100))
        (c/filter-by-value #{\#})
        (count)))
+
+(t/set-test part2
+            (t/is (= 781 (part2 "input.txt"))))

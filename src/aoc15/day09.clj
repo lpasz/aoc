@@ -1,5 +1,6 @@
 (ns aoc15.day09
-  (:require [core :as c]))
+  (:require [clojure.test :as t]
+            [core :as c]))
 
 (defn parse-input [file]
   (->> (c/get-input file)
@@ -22,7 +23,15 @@
 (defn part1 [file]
   (part file min))
 
+(t/set-test part1
+            (t/is (= 605 (part1 "example.txt")))
+            (t/is (= 141 (part1 "input.txt"))))
+
 (defn part2 [file]
   (part file max))
+
+(t/set-test part2
+            (t/is (= 982 (part2 "example.txt")))
+            (t/is (= 736 (part2 "input.txt"))))
 
 

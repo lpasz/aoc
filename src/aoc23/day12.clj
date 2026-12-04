@@ -1,6 +1,7 @@
 (ns aoc23.day12
   "Hot Springs"
-  (:require [core :as c]
+  (:require [clojure.test :as t]
+            [core :as c]
             [clojure.string :as str]))
 
 (defn- parse-input [inp]
@@ -46,9 +47,17 @@
        (pmap #(dfs-spring-pattern (first %) (second %) 0))
        (c/sum)))
 
+(t/set-test part1
+            (t/is (= 21 (part1 (c/get-input "example.txt"))))
+            (t/is (= 7939 (part1 (c/get-input "input.txt")))))
+
 (defn part2 [inp]
   (->> (parse-input inp)
        (pmap #(part2-fy % 5))
        (pmap #(dfs-spring-pattern (first %) (second %) 0))
        (c/sum)))
+
+(t/set-test part2
+            (t/is (= 525152 (part2 (c/get-input "example.txt"))))
+            (t/is (= 850504257483930 (part2 (c/get-input "input.txt")))))
 

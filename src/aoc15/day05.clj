@@ -1,5 +1,6 @@
 (ns aoc15.day05
-  (:require [clojure.string :as s]
+  (:require [clojure.test :as t]
+            [clojure.string :as s]
             [core :as c]))
 
 (defn at-least-3-vowels [word]
@@ -26,6 +27,9 @@
        (filter (partial does-not-contain #{"ab" "cd" "pq" "xy"}))
        (count)))
 
+(t/set-test part1
+            (t/is (= 255 (part1 "input.txt"))))
+
 (defn nice? [word]
   (loop [word (partition 3 1 [] word)
          trio? false
@@ -44,3 +48,6 @@
        (s/split-lines)
        (filter nice?)
        (count)))
+
+(t/set-test part2
+            (t/is (= 55 (part2 "input.txt"))))

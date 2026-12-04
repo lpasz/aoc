@@ -1,5 +1,7 @@
 (ns aoc22.day07
-  (:require [clojure.string :as s]))
+  (:require [clojure.test :as t]
+            [core :as c]
+            [clojure.string :as s]))
 
 (defn parse [line]
   (cond (s/starts-with? line "cd") (s/replace line #"(cd.|\n)" "")
@@ -40,6 +42,10 @@
        (filter #(>= 100000 %))
        (apply +)))
 
+(t/set-test part1
+            (t/is (= 95437 (part1 (c/get-input "example.txt"))))
+            (t/is (= 1306611 (part1 (c/get-input "input.txt")))))
+
 (def total-space 70000000)
 (def space-req 30000000)
 
@@ -53,6 +59,10 @@
          (filter #(> % need-delete-at-least))
          (sort)
          (first))))
+
+(t/set-test part2
+            (t/is (= 24933642 (part2 (c/get-input "example.txt"))))
+            (t/is (= 13210366 (part2 (c/get-input "input.txt")))))
 
 
 

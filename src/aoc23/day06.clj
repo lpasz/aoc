@@ -1,6 +1,7 @@
 (ns aoc23.day06
   "Wait For It"
-  (:require [clojure.string :as str]
+  (:require [clojure.test :as t]
+            [clojure.string :as str]
             [core :as c]))
 
 (defn- hold-better-than-record [time record-distance hold]
@@ -24,6 +25,10 @@
                     times
                     distances))
        (reduce #(* %1 (count (keep-holds-better-than-record %2))) 1)))
+
+(t/set-test part1
+            (t/is (= 288 (part1 (c/get-input "example.txt"))))
+            (t/is (= 1195150 (part1 (c/get-input "input.txt")))))
 
 (defn- hold-worst-than-record [time record-distance hold]
   (not (hold-better-than-record time record-distance hold)))
@@ -52,5 +57,9 @@
                {:time time
                 :record-distance distance})
        (keep-holds-better-than-record-bigint)))
+
+(t/set-test part2
+            (t/is (= 71503 (part2 (c/get-input "example.txt"))))
+            (t/is (= 42550411 (part2 (c/get-input "input.txt")))))
 
 

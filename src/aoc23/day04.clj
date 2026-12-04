@@ -1,6 +1,7 @@
 (ns aoc23.day04
   "Scratchcards"
-  (:require [clojure.string :as str]
+  (:require [clojure.test :as t]
+            [clojure.string :as str]
             [clojure.set :as set]
             [core :as c]))
 
@@ -52,10 +53,18 @@
        (map :scratchcard/points)
        (apply +)))
 
+(t/set-test part1
+            (t/is (= 13 (part1 (c/get-input "example.txt"))))
+            (t/is (= 17803 (part1 (c/get-input "input.txt")))))
+
 (defn part2 [inp]
   (->> (parse-input inp)
        (recalc-number-of-copies)
        (vals)
        (map :scratchcard/number-of-copies)
        (apply +)))
+
+(t/set-test part2
+            (t/is (= 30 (part2 (c/get-input "example.txt"))))
+            (t/is (= 5554894 (part2 (c/get-input "input.txt")))))
 

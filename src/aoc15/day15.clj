@@ -1,5 +1,6 @@
 (ns aoc15.day15
-  (:require [core :as c]))
+  (:require [clojure.test :as t]
+            [core :as c]))
 
 (defn possible-teaspons [n]
   (->> (repeat (c/inc-range 1 100))
@@ -34,8 +35,14 @@
   (->> (attempt-all-spoon-variations file)
        (c/max-by peek)))
 
+(t/set-test part1
+            (t/is (= 21367368 (part1 "input.txt"))))
+
 (defn part2 [file]
   (->> (attempt-all-spoon-variations file)
        (filter #(= 500 (second %)))
        (c/max-by peek)))
+
+(t/set-test part2
+            (t/is (= 1766400 (part2 "input.txt"))))
 

@@ -1,6 +1,7 @@
 (ns aoc23.day23
   "A Long Walk"
-  (:require [core :as c]))
+  (:require [clojure.test :as t]
+            [core :as c]))
 
 (def icy-valid-moves #{[:up \^] [:up \.]
                        [:down \v] [:down \.]
@@ -86,8 +87,16 @@
   (-> (parse input)
       (longest-path #{ends-at} start-at icy-valid-moves)))
 
+(t/set-test part1
+            (t/is (= 94 (part1 (c/get-input "example.txt") [1 0] [21 22])))
+            (t/is (= 2394 (part1 (c/get-input "input.txt") [1 0] [139 140]))))
+
 (defn part2 [input start-at ends-at]
   (-> (nodes input)
       (distance-between-nodes start-at ends-at (parse input) valid-moves)
       (longest-path-nodes start-at ends-at)))
+
+(t/set-test part2
+            (t/is (= 154 (part2 (c/get-input "example.txt") [1 0] [21 22])))
+            (t/is (= 6554 (part2 (c/get-input "input.txt") [1 0] [139 140]))))
 

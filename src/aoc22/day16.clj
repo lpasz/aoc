@@ -1,5 +1,6 @@
 (ns aoc22.day16
-  (:require [clojure.string :as s]
+  (:require [clojure.test :as t]
+            [clojure.string :as s]
             [core :as c]
             [clojure.core.reducers :as r]))
 
@@ -119,6 +120,9 @@
 
 (defn part1 [vvs]  (most-steam vvs :AA 30))
 
+(t/set-test part1
+            (t/is (= 1595 (part1 valves))))
+
 (def me-on-track-for-26 (most-steam-paths valves :AA #{} 26))
 me-on-track-for-26
 ;; don't work for example cause by time 26 all will be open by me
@@ -128,6 +132,9 @@ me-on-track-for-26
                     (map first)
                     (apply max)
                     (+ s)))))
+
+(t/set-test part2
+            (t/is (= 2189 (part2 me-on-track-for-26))))
 
 ;;0     2*     3    4*     6     7    8*    10    11    12    13    14    15    16*   18    19    20*   22    23*  (all valves that can be open are open after this point)
 ;;AA -> DD -> CC -> BB -> AA -> II -> JJ -> II -> AA -> DD -> EE -> FF -> GG -> HH -> GG -> FF -> EE -> DD -> CC

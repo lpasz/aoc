@@ -1,5 +1,7 @@
 (ns aoc22.day04
-  (:require [clojure.set :as set]
+  (:require [clojure.test :as t]
+            [core :as c]
+            [clojure.set :as set]
             [clojure.string :as s]))
 
 (defn count-schedule-overlap [text overlap?]
@@ -21,6 +23,14 @@
 (defn part1 [text]
   (count-schedule-overlap text fully-overlap?))
 
+(t/set-test part1
+            (t/is (= 2 (part1 (c/get-input "example.txt"))))
+            (t/is (= 595 (part1 (c/get-input "input.txt")))))
+
 (defn part2 [text]
   (count-schedule-overlap text any-overlap?))
+
+(t/set-test part2
+            (t/is (= 4 (part2 (c/get-input "example.txt"))))
+            (t/is (= 952 (part2 (c/get-input "input.txt")))))
 

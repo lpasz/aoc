@@ -1,6 +1,7 @@
 (ns aoc23.day25
   "Snowverload"
-  (:require [core :as c]
+  (:require [clojure.test :as t]
+            [core :as c]
             [clojure.string :as str]))
 
 (defn- parse [inp]
@@ -95,4 +96,8 @@
            (map count)
            (reduce *))
       (recur g))))
+
+(t/set-test part1
+            (t/is (= 54 (part1 (c/get-input "example.txt"))))
+            (t/is (= 543834 (part1 (c/get-input "input.txt")))))
 

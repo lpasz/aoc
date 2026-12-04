@@ -1,5 +1,6 @@
 (ns aoc15.day06
-  (:require [core :as c]))
+  (:require [clojure.test :as t]
+            [core :as c]))
 
 (defn parse-input [file]
   (->> (c/get-input file)
@@ -49,6 +50,9 @@
        (filter true?)
        (count)))
 
+(t/set-test part1
+            (t/is (= 400410 (part1 "input.txt"))))
+
 (defn act-inc [action]
   (case action
     :on inc
@@ -59,3 +63,6 @@
   (->> (apply-act-on-lights file 0 act-inc)
        (flatten)
        (c/sum)))
+
+(t/set-test part2
+            (t/is (= 15343601 (part2 "input.txt"))))

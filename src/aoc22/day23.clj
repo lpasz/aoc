@@ -1,5 +1,6 @@
 (ns aoc22.day23
-  (:require [clojure.string :as s]
+  (:require [clojure.test :as t]
+            [clojure.string :as s]
             [core :as c]
             [clojure.pprint :as pp]))
 
@@ -106,6 +107,12 @@
        do-n-moves
        calc-board-empty-squares))
 
+(t/set-test part1
+            (t/is (= 4005 (part1 input))))
+
 (defn part2 [input]
   (do-until-no-moves [input order]))
+
+(t/set-test part2
+            (t/is (= 1008 (part2 input))))
 

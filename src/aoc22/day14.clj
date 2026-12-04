@@ -1,5 +1,7 @@
 (ns aoc22.day14
-  (:require [clojure.string :as s]))
+  (:require [clojure.test :as t]
+            [core :as c]
+            [clojure.string :as s]))
 
 (defn rrange [r1 r2]
   (if (< r1 r2)
@@ -68,9 +70,17 @@
         free-fall (apply max (map second (keys rocks)))]
     (sand-max-capacity rocks {:free-fall free-fall})))
 
+(t/set-test part1
+            (t/is (= 24 (part1 (c/get-input "example.txt"))))
+            (t/is (= 1003 (part1 (c/get-input "input.txt")))))
+
 (defn part2 [text]
   (let [rocks (parse-input text)
         infinity-floor (+ 2 (apply max (map second (keys rocks))))]
     (sand-max-capacity rocks {:infinity-floor infinity-floor})))
+
+(t/set-test part2
+            (t/is (= 93 (part2 (c/get-input "example.txt"))))
+            (t/is (= 25771 (part2 (c/get-input "input.txt")))))
 
 

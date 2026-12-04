@@ -1,6 +1,7 @@
 (ns aoc23.day22
   "Sand Slabs"
-  (:require [core :as c]))
+  (:require [clojure.test :as t]
+            [core :as c]))
 
 (defn- rangex [p1 p2]
   (range (min p1 p2) (inc (max p1 p2))))
@@ -97,6 +98,10 @@
         fallable-bricks (count  (fallable-bricks bricks-after-fall support-bricks support-by-bricks))]
     (- all-bricks fallable-bricks)))
 
+(t/set-test part1
+            (t/is (= 5 (part1 (c/get-input "example.txt"))))
+            (t/is (= 393 (part1 (c/get-input "input.txt")))))
+
 (defn part2 [inp]
   (let [bricks (parse-input inp)
         [bricks-after-fall occupied] (brick-fall bricks)
@@ -105,4 +110,8 @@
     (->> fallable-bricks
          (map #(cnt-bricks-falling % bricks-after-fall))
          (c/sum))))
+
+(t/set-test part2
+            (t/is (= 7 (part2 (c/get-input "example.txt"))))
+            (t/is (= 58440 (part2 (c/get-input "input.txt")))))
 

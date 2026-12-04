@@ -1,5 +1,7 @@
 (ns aoc22.day08
-  (:require [clojure.string :as s]))
+  (:require [clojure.test :as t]
+            [core :as c]
+            [clojure.string :as s]))
 
 (defn tree-pos-and-height [lines]
   (->>  lines
@@ -38,6 +40,9 @@
   (->> (parse-trees text)
        (count-visibles)))
 
+(t/set-test part1
+            (t/is (= 1679 (part1 (c/get-input "input.txt")))))
+
 (defn scenic-score [pos height trees]
   (reduce #(* %1 (:scenic-score (tree-stats pos height trees %2)))
           1
@@ -51,4 +56,7 @@
 (defn part2 [text]
   (->> (parse-trees text)
        (max-scenic-score)))
+
+(t/set-test part2
+            (t/is (= 536625 (part2 (c/get-input "input.txt")))))
 

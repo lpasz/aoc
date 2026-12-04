@@ -1,5 +1,6 @@
 (ns aoc22.day21
-  (:require [core :as c]
+  (:require [clojure.test :as t]
+            [core :as c]
             [clojure.string :as s]))
 
 (def ex-inp (c/get-input "input.txt"))
@@ -69,7 +70,13 @@
          (half-eval)
          (reverse-apply))))
 
+(t/set-test part2
+            (t/is (= 3305669217840 (part2 monkey-math-map))))
+
 (defn part1 [mps]
   (eval (find-recur-monkey-math (:root mps) mps)))
+
+(t/set-test part1
+            (t/is (= 51928383302238 (part1 monkey-math-map))))
 
 

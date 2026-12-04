@@ -1,5 +1,6 @@
 (ns aoc15.day07
-  (:require [core :as c]))
+  (:require [clojure.test :as t]
+            [core :as c]))
 
 (defn parse-input [file]
   (->> (re-seq #"(.*) -> (.*)" (c/get-input file))
@@ -48,4 +49,10 @@
         (acc "a")
         (recur acc1 values)))))
 
+(t/set-test part1
+            (t/is (= 956 (part1 "input.txt"))))
+
 (def part2 part1)
+
+(t/set-test part2
+            (t/is (= 40149 (part2 "input-with-a.txt"))))

@@ -1,5 +1,6 @@
 (ns aoc25.day08
-  (:require [core :as c]))
+  (:require [clojure.test :as t]
+            [core :as c]))
 
 (defn parse [file-path]
   (->> (c/get-input file-path)
@@ -69,6 +70,10 @@
           (take 3)
           (c/product)))))
 
+(t/set-test part1
+            (t/is (= 40 (part1 "example.txt" 10)))
+            (t/is (= 52668 (part1 "input.txt"))))
+
 (defn part2 [file-path]
   (let [points (parse file-path)
         cnt (count points)
@@ -76,4 +81,8 @@
     (->> distances
          (sort-by second <)
          (connect-until-all-connected cnt))))
+
+(t/set-test part2
+            (t/is (= 25272 (part2 "example.txt")))
+            (t/is (= 1474050600 (part2 "input.txt"))))
 

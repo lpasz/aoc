@@ -1,5 +1,6 @@
 (ns aoc22.day18
-  (:require [clojure.string :as s]
+  (:require [clojure.test :as t]
+            [clojure.string :as s]
             [clojure.core.reducers :as r]
             [core :as c]
             [clojure.set :as set]))
@@ -30,6 +31,10 @@
 (defn unconnected-sides [cubes]
   (- (* 6 (count cubes)) (count-sides-touching cubes)))
 
+(t/set-test unconnected-sides
+            (t/is (= 64 (unconnected-sides ex-cubes)))
+            (t/is (= 3494 (unconnected-sides cubes))))
+
 (defn neighbors [[x y z]]
   [[(inc x) y z]
    [(dec x) y z]
@@ -55,4 +60,8 @@
        (mapcat neighbors)
        (filter cbs)
        (count)))
+
+(t/set-test exterior
+            (t/is (= 58 (exterior ex-cubes)))
+            (t/is (= 2062 (exterior cubes))))
 

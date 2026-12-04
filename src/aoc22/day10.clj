@@ -1,5 +1,7 @@
 (ns aoc22.day10
-  (:require [clojure.string :as s]))
+  (:require [clojure.test :as t]
+            [core :as c]
+            [clojure.string :as s]))
 
 (defn to-instruction [line]
   (if (= "noop" line)
@@ -25,6 +27,9 @@
   (let [ci (parse-input text)]
     (reduce #(+ %1 (* %2 (ci %2))) 0 cycles)))
 
+(t/set-test part1
+            (t/is (= 13440 (part1 (c/get-input "input.txt")))))
+
 (defn bit-on? [cycle reg]
   (#{reg (+ 1 reg) (+ 2 reg)} (rem cycle 40)))
 
@@ -39,4 +44,13 @@
        (map #(apply str %))
        (s/join "\n")
        (p)))
+
+(t/set-test part2
+            (t/is (= (str "###  ###  ####  ##  ###   ##  ####  ##  \n"
+                          "#  # #  #    # #  # #  # #  #    # #  # \n"
+                          "#  # ###    #  #    #  # #  #   #  #  # \n"
+                          "###  #  #  #   # ## ###  ####  #   #### \n"
+                          "#    #  # #    #  # # #  #  # #    #  # \n"
+                          "#    ###  ####  ### #  # #  # #### #  # ")
+                     (part2 (c/get-input "input.txt")))))
 

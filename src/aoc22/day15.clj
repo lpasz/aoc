@@ -1,5 +1,7 @@
 (ns aoc22.day15
-  (:require [clojure.string :as s]))
+  (:require [clojure.test :as t]
+            [core :as c]
+            [clojure.string :as s]))
 
 (defn parse-input [text]
   (->> (s/split-lines text)
@@ -72,6 +74,10 @@
     (- end-of-continuous-range
        start-of-continuous-range)))
 
+(t/set-test part1
+            (t/is (= 26 (part1 (c/get-input "example.txt") 10)))
+            (t/is (= 5525847 (part1 (c/get-input "input.txt") 2000000))))
+
 (defn part2 [text max-val]
   (let [sensors-and-beacons (parse-input text)
         sensors-and-radius (map find-radius sensors-and-beacons)]
@@ -81,5 +87,9 @@
         (if x
           (+ (* 4000000 x) y)
           (recur (dec y)))))))
+
+(t/set-test part2
+            (t/is (= 56000011 (part2 (c/get-input "example.txt") 20)))
+            (t/is (= 13340867187704 (part2 (c/get-input "input.txt") 4000000))))
 
 

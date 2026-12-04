@@ -1,5 +1,7 @@
 (ns aoc22.day13
-  (:require [clojure.string :as s]))
+  (:require [clojure.test :as t]
+            [core :as c]
+            [clojure.string :as s]))
 
 (defn wrap [n] (if (int? n) [n] n))
 
@@ -39,6 +41,10 @@
                     (inc %1)))
    (apply +)))
 
+(t/set-test part1
+            (t/is (= 13 (part1 (c/get-input "example.txt"))))
+            (t/is (= 5390 (part1 (c/get-input "input.txt")))))
+
 (def divider-packets #{[[2]] [[6]]})
 
 (defn part2 [text]
@@ -48,4 +54,8 @@
        (keep-indexed #(when (divider-packets %2)
                         (inc %1)))
        (apply *)))
+
+(t/set-test part2
+            (t/is (= 140 (part2 (c/get-input "example.txt"))))
+            (t/is (= 19261 (part2 (c/get-input "input.txt")))))
 

@@ -1,5 +1,6 @@
 (ns aoc24.day11
-  (:require [core :as c]))
+  (:require [clojure.test :as t]
+            [core :as c]))
 
 (defn split-even-stone [stone len]
   (let [half (quot len 2)]
@@ -38,6 +39,14 @@
 (defn part1 [file]
   (after-blinks file 25))
 
+(t/set-test part1
+            (t/is (= 217812 (part1 "input.txt")))
+            (t/is (= 55312 (part1 "example.txt"))))
+
 (defn part2 [file]
   (after-blinks file 75))
+
+(t/set-test part2
+            (t/is (= 259112729857522 (part2 "input.txt")))
+            (t/is (= 65601038650482 (part2 "example.txt"))))
 

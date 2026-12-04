@@ -1,5 +1,6 @@
 (ns aoc24.day20
-  (:require [core :as c]))
+  (:require [clojure.test :as t]
+            [core :as c]))
 
 (defn possible-cheats
   ([k]
@@ -50,10 +51,16 @@
 (defn part1 [file]
   (apply-cheating (parse-input file) possible-cheats))
 
+(t/set-test part1
+            (t/is (= 1415 (part1 "input.txt"))))
+
 (defn part2 [file]
   (let [input (parse-input file)
         possible-cheats-fn #(possible-cheats % (:coords input))]
     (apply-cheating input possible-cheats-fn)))
+
+(t/set-test part2
+            (t/is (= 1022577 (part2 "input.txt"))))
 
 
 
