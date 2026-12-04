@@ -34,12 +34,6 @@
        (set)
        (count)))
 
-(defn part2 [file-path]
-  (->> (parse file-path)
-       (squares (fn [_ _] true))
-       (set)
-       (count)))
-
 (t/set-test part1
             (t/is (= 1 (part1 "example-1.txt")))
             (t/is (= 1 (part1 "example-2.txt")))
@@ -52,6 +46,12 @@
             (t/is (= 5 (part1 "example-9.txt")))
             (t/is (= 30 (part1 "example-10.txt")))
             (t/is (= 359 (part1 "input.txt"))))
+
+(defn part2 [file-path]
+  (->> (parse file-path)
+       (squares (fn [_ _] true))
+       (set)
+       (count)))
 
 (t/set-test part2
             (t/is (= 1 (part2 "example-11.txt")))
