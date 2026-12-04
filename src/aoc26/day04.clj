@@ -6,19 +6,20 @@
 (defn known [s]
   (keep-indexed (fn [i itm] (when (not= \? itm) [i itm])) s))
 
-(defn group [k n]
-  (->> k
-       (group-by (fn [[i _]] (mod i n)))
-       (map (fn [[k v]] [k (->> v (map second) (set))]))
-       (into {})))
-
-(defn fit? [k]
-  (every? #(= 1 (count (val %))) k))
+(defn fit? [k n]
+  (loop [items (seq k) acc {}]
+    (if (not-empty items)
+      (let [[[pos color] & rest] items
+            idx (mod pos n)]
+        (if (#{color :not-found} (get acc idx :not-found))
+          (recur rest (assoc acc idx color))
+          false))
+      true)))
 
 (defn smallest-intruction [line]
   (let [k (known line)]
     (->> (c/inc-range 1 (count line))
-         (filter #(fit? (group k %)))
+         (filter #(fit? k %))
          (first))))
 
 (defn part1 [file-path]
