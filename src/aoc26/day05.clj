@@ -1,27 +1,35 @@
 (ns aoc26.day05
   (:require [core :as c]
+            [clojure.string :as s]
             [clojure.test :as t]))
 
-(defn to-instruct [s]
-  (condp re-matches s
-    #"\[oct\]" (fn [x] (format "%o" (parse-long x)))
-    #"\[bksp\]" (fn [x] (apply str (butlast x)))
-    #"\[\*\d\]" :>> (fn [[_ n]] (fn [x] (str (* (parse-long x) n))))
-    #"\[/\d\]" :>> (fn [[_ n]] (fn [x] (str (quot (parse-long x) n))))
-    #"\[\d\]" :>> (fn [[_ n]] (fn [x] (str x n)))))
+(defn to-instruct [s acc]
+  (let [acc (if (= "" acc) "0" acc)]
+    (condp re-matches s
+      #"\[oct\]" (format "%o" (parse-long acc))
+      #"\[bksp\]" (apply str (butlast acc))
+      #"\[(\d)\-\>(\d)\]" :>> (fn [[_ n1 n2]] (s/replace acc n1 n2))
+      #"\[\*(\d)\]" :>> (fn [[_ n]] (str (* (parse-long acc) (parse-long n))))
+      #"\[/(\d)\]" :>> (fn [[_ n]]  (str (quot (parse-long acc) (parse-long n))))
+      #"\[(\d)\]" :>> (fn [[_ n]] (str acc n)))))
 
 (defn part1 [file-path]
   (->> (c/get-input file-path)
        (re-seq #"\[oct\]|\[\d\]|\[\d\-\>\d\]|\[bksp\]|\[\*\d\]|\[/\d\]")
-       ((fn [x] (concat x (c/cartesian-product [x x]) (c/cartesian-product [x x x]))))
+       ((fn [x] (concat (c/cartesian-product [x])
+                        (c/cartesian-product [x x])
+                        (c/cartesian-product [x x x]))))
        (map (fn [insts]
               (->> insts
-                   (c/insp)
-                   (reduce (fn [acc x] ((to-instruct x) (if (= "" acc) "0" acc))) "0"))))))
+                   (reduce (fn [acc x] (to-instruct x acc)) "0"))))
+       (c/reject #(= "" %))
+       (map parse-long)
+       (set)
+       (c/sum)))
 
-(t/set-test part1
-            (t/is (= :boom (part1 "example.txt"))))
-            ; (t/is (= :boom (part1 "input.txt"))))
+; (t/set-test part1
+;             (t/is (= :boom (part1 "example.txt"))))
+;             ; (t/is (= :boom (part1 "input.txt"))))
 
 ; (defn part2 [file-path] :part2)
 
@@ -29,4 +37,4 @@
 ;             (t/is (= :boom (part2 "example.txt")))
 ;             (t/is (= :boom (part2 "input.txt"))))
 
-(part1 "example.txt")
+(part1 "input.txt")
