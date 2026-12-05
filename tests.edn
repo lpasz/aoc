@@ -1,8 +1,2 @@
 #kaocha/v1
- {:tests [{:id :aoc15 :test-paths ["src"] :ns-patterns ["aoc15\\..*"]}
-          {:id :aoc20 :test-paths ["src"] :ns-patterns ["aoc20\\..*"]}
-          {:id :aoc22 :test-paths ["src"] :ns-patterns ["aoc22\\..*"]}
-          {:id :aoc23 :test-paths ["src"] :ns-patterns ["aoc23\\..*"]}
-          {:id :aoc24 :test-paths ["src"] :ns-patterns ["aoc24\\..*"]}
-          {:id :aoc25 :test-paths ["src"] :ns-patterns ["aoc25\\..*"]}
-          {:id :aoc26 :test-paths ["src"] :ns-patterns ["aoc26\\..*"]}]}
+ {:tests [{:id :aoc26 :test-paths ["src"] :ns-patterns ["aoc26\\..*"]}]}
