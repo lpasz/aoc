@@ -57,6 +57,6 @@
             (t/is (= 18997 (part1 "input.txt"))))
 
 (t/set-test part2
-            (t/is (= 35332647 (part2 "example.txt"))))
+            (t/is (= 35332647 (part2 "example.txt")))
             (t/is (= 41593922 (part2 "input.txt"))))
 
