@@ -33,24 +33,24 @@
        (c/sum)))
 
 (defn to-instruct-cap [rule num0]
-  (let [num1 (zero (to-instruct rule num0))]
-    (if (> (parse-long num1) 9999) num0 num1)))
+  (let [num1 (->> num0 (str) (to-instruct rule) (zero) (parse-long))]
+    (if (> num1 9999) num0 num1)))
 
 (defn part2 [file-path]
   (let [rules (->> (c/get-input file-path)
                    (re-seq #"\[oct\]|\[\d\]|\[\d\-\>\d\]|\[bksp\]|\[\*\d\]|\[/\d\]"))
-        queue (conj clojure.lang.PersistentQueue/EMPTY "0")]
+        queue (conj clojure.lang.PersistentQueue/EMPTY 0)]
     (loop [visited #{}
            q queue]
       (let [head (peek q)
             tail (pop q)]
         (cond
-          (empty? q) (->> visited (map parse-long) (set) (c/sum))
+          (empty? q) (c/sum visited)
           (visited head) (recur visited (pop q))
           :else (recur (conj visited head)
                        (apply conj tail (->>
-                                    rules
-                                    (map #(to-instruct-cap % head)) (c/reject visited)))))))))
+                                         rules
+                                         (map #(to-instruct-cap % head)) (c/reject visited)))))))))
 
 (t/set-test part1
             (t/is (= 4268 (part1 "example.txt")))
