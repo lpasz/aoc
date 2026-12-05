@@ -173,8 +173,10 @@
 (defn flatten-once [coll]
   (mapcat identity coll))
 
-(defn queue [coll]
-  (reduce conj clojure.lang.PersistentQueue/EMPTY coll))
+(defn queue [coll_or_itm]
+  (if (coll? coll_or_itm)
+    (apply conj clojure.lang.PersistentQueue/EMPTY coll_or_itm)
+    (conj clojure.lang.PersistentQueue/EMPTY coll_or_itm)))
 
 (defn parse-int
   "Either parse the string to int, or return nil"
