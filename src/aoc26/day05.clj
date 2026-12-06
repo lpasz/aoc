@@ -8,6 +8,11 @@
     "0"
     num))
 
+(def rules-rgx #"\[oct\]|\[\d\]|\[\d\-\>\d\]|\[bksp\]|\[\*\d\]|\[/\d\]")
+
+(defn to-rules [path]
+  (->> path (c/get-input) (re-seq rules-rgx)))
+
 (defn to-instruct [s num]
   (let [num (zero num)]
     (condp re-matches s
@@ -19,8 +24,7 @@
       #"\[(\d)\]" :>> (fn [[_ n]] (str num n)))))
 
 (defn part1 [file-path]
-  (->> (c/get-input file-path)
-       (re-seq #"\[oct\]|\[\d\]|\[\d\-\>\d\]|\[bksp\]|\[\*\d\]|\[/\d\]")
+  (->> (to-rules file-path)
        ((fn [x] (concat (c/cartesian-product [x])
                         (c/cartesian-product [x x])
                         (c/cartesian-product [x x x]))))
@@ -37,11 +41,9 @@
     (if (> num1 9999) num0 num1)))
 
 (defn part2 [file-path]
-  (let [rules (->> (c/get-input file-path)
-                   (re-seq #"\[oct\]|\[\d\]|\[\d\-\>\d\]|\[bksp\]|\[\*\d\]|\[/\d\]"))
-        queue (conj clojure.lang.PersistentQueue/EMPTY 0)]
+  (let [rules (to-rules file-path)]
     (loop [visited #{}
-           q queue]
+           q (c/queue 0)]
       (let [head (peek q)
             tail (pop q)]
         (cond
