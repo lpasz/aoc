@@ -9,27 +9,22 @@
        (map c/extract-natural-numbers)
        (reduce
         (fn [acc [h & ts]]
-          (->> ts
-               (reduce
-                (fn [acc t]
-                  (-> acc
-                      (update h (fnil assoc {}) t 1)
-                      (update t (fnil assoc {}) h 1)))
-                acc)))
+          (reduce
+           (fn [acc t]
+             (-> acc
+                 (update h (fnil assoc {}) t 1)
+                 (update t (fnil assoc {}) h 1)))
+           acc ts))
         {})))
 
 (defn corners [g]
   (map key (filter #(= 2 (count (val %))) g)))
 
-(defn middles [g]
-  (map key (filter #(= 4 (count (val %))) g)))
-
 (defn part1 [file-path]
   (let [g (to-graph file-path)
         corners (corners g)
-        middles (middles g)
         [c1 c2 c3 c4] (map #(c/dijkstra-shortest g %) corners)]
-    (first (filter #(= (c1 %) (c2 %) (c3 %) (c4 %)) middles))))
+    (first (filter #(= (c1 %) (c2 %) (c3 %) (c4 %)) (keys g)))))
 
 (t/set-test part1
             (t/is (= 6 (part1 "example.txt")))
@@ -47,8 +42,6 @@
          (into (sorted-map)))))
 
 (defn sub [[x y] [a b]] [(- x a) (- y b)])
-(defn rev [[x y]] [(- x) (- y)])
-(defn add [[x y] [a b]] [(+ x a) (+ b y)])
 
 (defn diff-when-correct [m refs]
   (let [diffs (map (fn [[id pos]] (sub (m id) pos)) refs)]
@@ -65,7 +58,7 @@
          _c d] (sort-by #((dist (first corners)) %) corners)
         coord (coord g dist d b)]
     (when-let [diff (diff-when-correct coord refs)]
-      (add (coord coord-of) (rev diff)))))
+      (sub (coord coord-of) diff))))
 
 (t/set-test part2
             (t/is (= [12 22]
