@@ -31,7 +31,7 @@
        (into {})))
 
 (defn longest-path [mtx ends-at curr-coord rule]
-  (loop [paths  (c/queue [[curr-coord #{}]])
+  (loop [paths  (c/queue [curr-coord #{}])
          cnt 0]
     (if (empty? paths)
       cnt

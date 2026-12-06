@@ -3,27 +3,28 @@
             [clojure.test :as t]
             [clojure.string :as s]))
 
-(defn to-graph [file-path]
-  (->> (c/get-input file-path)
-       (s/split-lines)
-       (map c/extract-natural-numbers)
-       (reduce
-        (fn [acc [h & ts]]
-          (reduce
-           (fn [acc t]
-             (-> acc
-                 (update h (fnil assoc {}) t 1)
-                 (update t (fnil assoc {}) h 1)))
-           acc ts))
-        {})))
+(defn to-unweighted-graph [file-path]
+  (c/ensure-unweighted-graph
+   (->> (c/get-input file-path)
+        (s/split-lines)
+        (map c/extract-natural-numbers)
+        (reduce
+         (fn [acc [h & ts]]
+           (reduce
+            (fn [acc t]
+              (-> acc
+                  (update h (fnil conj #{}) t)
+                  (update t (fnil conj #{}) h)))
+            acc ts))
+         {}))))
 
 (defn corners [g]
   (map key (filter #(= 2 (count (val %))) g)))
 
 (defn part1 [file-path]
-  (let [g (to-graph file-path)
+  (let [g (to-unweighted-graph file-path)
         corners (corners g)
-        [c1 c2 c3 c4] (map #(c/dijkstra-shortest g %) corners)]
+        [c1 c2 c3 c4] (map #(c/unweighted-graph-distances g %) corners)]
     (first (filter #(= (c1 %) (c2 %) (c3 %) (c4 %)) (keys g)))))
 
 (t/set-test part1
@@ -49,9 +50,9 @@
       (first diffs))))
 
 (defn part2 [file-path refs coord-of]
-  (let [g (to-graph file-path)
+  (let [g (to-unweighted-graph file-path)
         corners (corners g)
-        dist (into {} (map (fn [c] [c (c/dijkstra-shortest g c)]) corners))
+        dist (into {} (map (fn [c] [c (c/unweighted-graph-distances g c)]) corners))
         ;; You will have to find which ones works, and the diff is the same for all
         ;; I was lucky it was the same for example and input
         [_a b

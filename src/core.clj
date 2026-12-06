@@ -173,10 +173,10 @@
 (defn flatten-once [coll]
   (mapcat identity coll))
 
-(defn queue [coll_or_itm]
-  (if (coll? coll_or_itm)
-    (apply conj clojure.lang.PersistentQueue/EMPTY coll_or_itm)
-    (conj clojure.lang.PersistentQueue/EMPTY coll_or_itm)))
+(defn queue
+  "Build a FIFO queue. Each argument becomes one element; collections are not spliced."
+  [& itm]
+  (into clojure.lang.PersistentQueue/EMPTY itm))
 
 (defn parse-int
   "Either parse the string to int, or return nil"
@@ -352,6 +352,27 @@
             (pred-prev-curr previous (first coll)) (recur (rest coll) (first coll) (conj c (first coll)) result)
             :else (recur (rest coll) (first coll) [(first coll)] (conj result c))))))
 
+(defn weighted-graph?
+  "True when g has the shape {node {neighbour weight}}.
+
+  Example:
+    (weighted-graph? {:a {:b 2} :b {:a 2}}) ;=> true
+    (weighted-graph? {:a #{:b}})            ;=> false"
+  [g]
+  (and (map? g)
+       (every? (fn [[_ nbrs]] (map? nbrs)) g)))
+
+(defn ensure-weighted-graph
+  "Return g when it is a weighted graph, otherwise throw ex-info.
+
+  Use this at the boundary where a graph is built or accepted, so the
+  rest of the algorithm can assume {node {neighbour weight}}."
+  [g]
+  (if (weighted-graph? g)
+    g
+    (throw (ex-info "Expected weighted graph {node {neighbour weight}}"
+                    {:graph g}))))
+
 (def neg-inf Double/NEGATIVE_INFINITY)
 
 (defn update-costs-longest [g costs unvisited curr]
@@ -365,9 +386,22 @@
      (get g curr))))
 
 (defn dijkstra-longest
+  "Longest-path costs from src using a max version of Dijkstra's loop.
+
+  g must be a weighted graph: {node {neighbour weight}}.
+  This is only reliable on DAGs or graphs where the greedy max choice is
+  valid; the general longest simple path problem is NP-hard.
+
+  Example:
+    (dijkstra-longest {:a {:b 2 :c 1}
+                       :b {:c 3}
+                       :c {}}
+                      :a)
+    ;;=> {:a 0, :b 2, :c 5}"
   ([g src]
    (dijkstra-longest g src nil))
   ([g src dst]
+   (ensure-weighted-graph g)
    (loop [costs (assoc (zipmap (keys g) (repeat neg-inf)) src 0)
           curr src
           unvisited (disj (apply hash-set (keys g)) src)]
@@ -394,9 +428,23 @@
      (get g curr))))
 
 (defn dijkstra-shortest
+  "Shortest-path costs from src using Dijkstra's algorithm.
+
+  g must be a weighted graph: {node {neighbour weight}}.
+  Weights must be non-negative. The result maps each reachable node to
+  its minimum cost; unreachable nodes keep the initial infinity value.
+  With dst, returns the costs computed so far when dst is reached.
+
+  Example:
+    (dijkstra-shortest {:a {:b 2 :c 10}
+                        :b {:a 2 :c 3}
+                        :c {:a 10 :b 3}}
+                       :a)
+    ;;=> {:a 0, :b 2, :c 5}"
   ([g src]
    (dijkstra-shortest g src nil))
   ([g src dst]
+   (ensure-weighted-graph g)
    (loop [costs (assoc (zipmap (keys g) (repeat inf)) src 0)
           curr src
           unvisited (disj (apply hash-set (keys g)) src)]
@@ -540,6 +588,54 @@
        (map (fn [[coord ncoords]] [coord (into (sorted-map) ncoords)]))
        (into (sorted-map))))
 
+(defn unweighted-graph?
+  "True when g has the shape {node #{neighbours}}.
+
+  Example:
+    (unweighted-graph? {:a #{:b} :b #{:a}}) ;=> true
+    (unweighted-graph? {:a {:b 1}})          ;=> false"
+  [g]
+  (and (map? g)
+       (every? (fn [[_ nbrs]] (set? nbrs)) g)))
+
+(defn ensure-unweighted-graph
+  "Return g when it is an unweighted graph, otherwise throw ex-info.
+
+  Use this at the parsing or construction boundary so later BFS calls
+  can assume {node #{neighbours}}."
+  [g]
+  (if (unweighted-graph? g)
+    g
+    (throw (ex-info "Expected unweighted graph {node #{neighbours}}"
+                    {:graph g}))))
+
+(defn unweighted-graph-distances
+  "Shortest distances from start-at in an unweighted graph.
+
+  g must be {node #{neighbours}}. BFS marks nodes visited when they are
+  enqueued, so each node is queued once and its first distance is final.
+  Returns {node distance} for every reachable node, with start-at at 0.
+
+  Example:
+    (unweighted-graph-distances {:a #{:b}
+                                 :b #{:a :c}
+                                 :c #{:b}}
+                                :a)
+    ;;=> {:a 0, :b 1, :c 2}"
+  [g start-at]
+  (loop [distances {start-at 0}
+         q (queue [start-at 0])]
+    (if (empty? q)
+      distances
+      (let [[id dist] (peek q)
+            tail (pop q)
+            next-dist (inc dist)
+            nexts (reject distances (g id))]
+        (recur (reduce #(assoc %1 %2 next-dist) distances nexts)
+               (->> nexts
+                    (map #(vector % next-dist))
+                    (apply conj tail)))))))
+
 (defn create-matrix [x y value]
   (into (sorted-map)
         (for [x (range 0 x) y (range 0 y)]
@@ -653,7 +749,23 @@
   (* (/ x (gcd x y)) y))
 
 (defn visit-all-nodes-distances
-  ([graph start-coord] (visit-all-nodes-distances graph start-coord #{} 0))
+  "All complete path costs starting at start-coord in a weighted graph.
+
+  Tracks visited nodes only along the current path, so it enumerates every
+  route that visits all reachable nodes. This is a DFS, not a shortest-path
+  search, and can be factorial in the worst case.
+  graph must be {node {neighbour weight}}.
+
+  Example:
+    (visit-all-nodes-distances {:a {:b 2}
+                                :b {:a 2}}
+                               :a)
+    ;;=> (2)
+
+  AoC 2015 day 9:
+    (apply min (mapcat #(visit-all-nodes-distances g %) (keys g)))"
+  ([graph start-coord]
+   (visit-all-nodes-distances (ensure-weighted-graph graph) start-coord #{} 0))
   ([graph start-coord visited distance]
    (let [visited (conj visited start-coord)
          nexts (->> (graph start-coord)
@@ -667,11 +779,22 @@
                                             (+ distance dist))) nexts)))))
 
 (defn visit-all-cyclic-distances
-  "Given a graph with distances from a -> b, return all possible distances from a back to a
-  Does not work with uncyclic graphs (not 100% sure why)
-  If you want to undertand more on how to use it look at aoc15/day13"
+  "All cycle costs that start and end at start in a weighted graph.
+
+  DFS with a path-local visited set. When no unvisited neighbour remains,
+  it closes the cycle using the edge back to start, so the last node must
+  have an edge back to start or the closure cost is nil.
+  graph must be {node {neighbour weight}}.
+
+  Example:
+    (visit-all-cyclic-distances {:a {:b 2}
+                                 :b {:a 3}}
+                                :a)
+    ;;=> (5)
+
+  AoC 2015 day 13 uses this to score circular seating arrangements."
   ([graph start]
-   (visit-all-cyclic-distances graph start start #{} 0))
+   (visit-all-cyclic-distances (ensure-weighted-graph graph) start start #{} 0))
   ([graph curr end visited acc]
    (let [i (->> (graph curr)
                 (reject (fn [[k _]] (visited k))))]
