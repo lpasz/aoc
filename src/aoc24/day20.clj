@@ -13,24 +13,24 @@
                  (when (<= md 20)
                    [k md %]))))))
 
-(defn valid-cheats [dijk end possible-cheats]
+(defn valid-cheats [dist end possible-cheats]
   (->> possible-cheats
        (keep (fn [[c1 md c3]]
-               (let [v1 (dijk c1)
-                     v3 (dijk c3)]
+               (let [v1 (dist c1)
+                     v3 (dist c3)]
                  (when (and (number? v1) (number? v3)
                             (> v3 v1))
-                   (let [n (if (< (dijk end) v3)
-                             (- (dijk end)
-                                (+ (- v3 (dijk end)) v1 md))
+                   (let [n (if (< (dist end) v3)
+                             (- (dist end)
+                                (+ (- v3 (dist end)) v1 md))
                              (- v3 v1 md))]
                      (when (pos? n) [#{c1 c3} n]))))))))
 
-(defn apply-cheating [{:keys [end dijk coords]} possible-cheats-fn]
+(defn apply-cheating [{:keys [end dist coords]} possible-cheats-fn]
   (->> coords
        (reduce (fn [acc k]
                  (->> (possible-cheats-fn k)
-                      (valid-cheats dijk end)
+                      (valid-cheats dist end)
                       (reduce (fn [acc [k v]] (assoc acc k v)) acc)))
                {})
        (group-by second)
@@ -43,10 +43,10 @@
   (let [mtx (c/to-matrix (c/get-input file))
         start (c/find-matrix-coord-of mtx \S)
         end (c/find-matrix-coord-of mtx \E)
-        graph (c/matrix-to-graph mtx #{\S \E \.})
-        dijk (c/dijkstra-shortest graph start)
-        coords (keys dijk)]
-    {:dijk dijk :coords coords :end end}))
+        graph (c/cost-to-graph (c/matrix-to-graph mtx #{\S \E \.}))
+        dist (c/unweighted-graph-distances graph start)
+        coords (keys dist)]
+    {:dist dist :coords coords :end end}))
 
 (defn part1 [file]
   (apply-cheating (parse-input file) possible-cheats))

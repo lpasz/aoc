@@ -6,15 +6,15 @@
   (->> (re-seq #"(.*) -> (.*)" (c/get-input file))
        (map rest)
        (map (fn [[input output]]
-              (c/cond-fn
-               (re-matches #"\d+" input) (fn [_] [:VALUE (parse-long input) output])
-               (re-matches #"\w+" input) (fn [_] [:VALUEI input output])
-               (re-matches #"(\d+) AND (\w+)" input) (fn [wire-and-i] [:ANDI (parse-long (second wire-and-i)) (c/third wire-and-i) output])
-               (re-matches #"(\w+) AND (\w+)" input) (fn [wire-and] [:AND (second wire-and) (c/third wire-and) output])
-               (re-matches #"(\w+) OR (\w+)" input) (fn [wire-or] [:OR (second wire-or) (c/third wire-or) output])
-               (re-matches #"(\w+) RSHIFT (\d+)" input) (fn [wire-rshift] [:RSHIFT (second wire-rshift) (parse-long (c/third wire-rshift)) output])
-               (re-matches #"(\w+) LSHIFT (\d+)" input) (fn [wire-lshift] [:LSHIFT (second wire-lshift) (parse-long (c/third wire-lshift)) output])
-               (re-matches #"NOT (\w+)" input)  (fn [wire-not] [:NOT (second wire-not) output]))))))
+              (condp re-matches input
+                #"\d+" [:VALUE (parse-long input) output]
+                #"\w+" [:VALUEI input output]
+                #"(\d+) AND (\w+)" :>> (fn [[_ n w]] [:ANDI (parse-long n) w output])
+                #"(\w+) AND (\w+)" :>> (fn [[_ a b]] [:AND a b output])
+                #"(\w+) OR (\w+)" :>> (fn [[_ a b]] [:OR a b output])
+                #"(\w+) RSHIFT (\d+)" :>> (fn [[_ a n]] [:RSHIFT a (parse-long n) output])
+                #"(\w+) LSHIFT (\d+)" :>> (fn [[_ a n]] [:LSHIFT a (parse-long n) output])
+                #"NOT (\w+)" :>> (fn [[_ a]] [:NOT a output]))))))
 
 (defn part1 [file]
   (loop [acc (sorted-map)

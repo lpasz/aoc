@@ -7,9 +7,9 @@
         pairs (take n-bytes (partition 2 nums))
         mtx (c/create-matrix (inc x) (inc y) \.)
         mtx (c/add-to-matrix mtx pairs \#)
-        graph (c/matrix-to-graph mtx)
-        dijk (c/dijkstra-shortest graph [0 0] size)]
-    [(last pairs) (dijk size)]))
+        graph (c/cost-to-graph (c/matrix-to-graph mtx))
+        dist (c/unweighted-graph-distances graph [0 0])]
+    [(last pairs) (dist size)]))
 
 (defn part1 [file after-n-bytes size]
   (second (after-n-bytes-shortest-path file after-n-bytes size)))
@@ -26,7 +26,7 @@
             sht (rest sh)
             [_coord1 dist1] (after-n-bytes-shortest-path file shh size)
             [coord2 dist2]  (after-n-bytes-shortest-path file (inc shh) size)
-            where [(infinite? dist1) (infinite? dist2)]]
+            where [(nil? dist1) (nil? dist2)]]
         (case where
           [true true] (recur fh)
           [false false] (recur sht)

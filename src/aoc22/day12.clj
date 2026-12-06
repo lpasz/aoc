@@ -54,42 +54,26 @@
        (filter graph)
        (filter #(at-most-one-higher? (graph curr-pos) (graph %1)))))
 
-(defn next-steps [step pos graph]
-  (->> (can-go-to pos graph)
-       (map (fn [next] [(inc step) next]))))
-
-(defn shortest-path
-  ([graph]
-   (shortest-path graph (:start graph) (:end graph)))
-  ([graph start end]
-   (loop [stack [[0 start]]
-          prev-visited #{}
-          paths-to-end []]
-     (if (empty? stack)
-       paths-to-end
-       (let [[step pos] (first stack)
-             stack (rest stack)
-             visited (conj  prev-visited pos)
-             stack (if (not (prev-visited pos))
-                     (concat stack (next-steps step pos graph))
-                     stack)
-             paths-to-end (if (= pos end)
-                            (conj paths-to-end [step pos])
-                            paths-to-end)]
-         (recur stack visited paths-to-end))))))
+(defn ->adjacency [graph]
+  (into {}
+        (for [[pos _] graph
+              :when (vector? pos)]
+          [pos (set (can-go-to pos graph))])))
 
 (defn a-starting-pos [graph]
   (keep (fn [[k val]] (when (= val \a) k)) graph))
 
 (defn shortest-starting-point [graph]
-  (->> (a-starting-pos graph)
-       (mapcat #(shortest-path graph %1 (:end graph)))
-       (sort)
-       (ffirst)))
+  (let [adjacency (->adjacency graph)
+        end (:end graph)]
+    (->> (a-starting-pos graph)
+         (keep #(get (c/unweighted-graph-distances adjacency %) end))
+         (apply min))))
 
 (defn part1 [text]
-  (let [graph (parse-input text)]
-    (ffirst (shortest-path graph (:start graph) (:end graph)))))
+  (let [graph (parse-input text)
+        dist (c/unweighted-graph-distances (->adjacency graph) (:start graph))]
+    (dist (:end graph))))
 
 (t/set-test part1
             (t/is (= 31 (part1 (c/get-input "example.txt"))))
