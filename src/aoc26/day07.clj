@@ -64,11 +64,5 @@
             (t/is (= [10185 13797] (part1 "example.txt")))
             (t/is (= [13594 15978] (part1 "input.txt"))))
 
-(defn part2 [file-path]
-  (find-in file-path "X"))
-
-(t/set-test part2
-            (t/is (= :boom (part2 "input.txt"))))
-
 
 

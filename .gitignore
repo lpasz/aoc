@@ -30,3 +30,4 @@ aoc24-*.tar
 /.lsp/
 .nrepl-port
 .aoc-session
+/.venv/
