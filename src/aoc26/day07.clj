@@ -3,6 +3,9 @@
             [clojure.string :as str]
             [clojure.test :as t]))
 
+(defn add [[x y] [a b]] [(+ x a) (+ y b)])
+(defn between [[x y] [a b]] [(quot (+ x a) 2) (quot (+ y b) 2)])
+
 (defn parse [path]
   (->> (c/get-input path)
        (str/split-lines)
@@ -10,60 +13,62 @@
               (condp re-matches line
                 #"(\w+) is at (\d+),(\d+)" :>> (fn [[_ w x y]] [:is w [(parse-long x) (parse-long y)]])
                 #"(\w+) is ([+-]\d+),([+-]\d+) from (\w+)" :>> (fn [[_ w x y a]] [:from w a [(parse-long x) (parse-long y)]])
-                #"(\w+) is between (\w+) and (\w+)" :>> (fn [[_ w a b]] [:between w a b]))))))
-
-(defn add [[x y] [a b]] [(+ x a) (+ y b)])
-(defn between [[x y] [a b]] [(quot (+ x a) 2) (quot (+ y b) 2)])
-
-(defn part1 [file-path]
+                #"(\w+) is between (\w+) and (\w+)" :>> (fn [[_ w a b]] [:between w a b])
+;;
+                )))))
+(defn find-in [file-path item]
   (let [step (parse file-path)]
     (loop [acc {}
-           q (apply c/queue step)]
-      (c/insp [acc q])
+           q (apply c/queue step)
+           visit #{}]
       (let [s (peek q)
             sr (pop q)
             kind (first s)]
         (cond
-          (empty? q) acc
+          (acc item) (acc item)
+          (visit s) [(into [] q), acc]
+          (empty? q) (acc item)
 
           (= :is kind)
-          (let [[key point] (pop s)]
-            (recur (assoc acc key point) sr))
+          (let [[_kind key point] s]
+            (recur (assoc acc key point)
+                   sr
+                   #{}))
 
           (= :from kind)
-          (let [[key reference mvmt] (pop s)]
+          (let [[_kind key reference mvmt] s]
             (if-let [ref-point (acc reference)]
-              (recur (assoc acc key (add ref-point mvmt)) sr)
-              (recur acc (conj sr s))))
+              (recur (assoc acc key (add ref-point mvmt))
+                     sr
+                     #{})
+              (recur acc
+                     (conj sr s)
+                     (conj visit s))))
 
           (= :between kind)
-          (let [[w a b] (pop s)
+          (let [[_kind w a b] s
                 a-point (acc a)
                 b-point (acc b)]
             (if (and a-point b-point)
-              (recur (assoc acc w (between a b)) sr)
-              (recur acc (conj sr s))))
-            ;;
-          )))))
+              (recur (assoc acc w (between a-point b-point))
+                     sr
+                     #{})
+              (recur acc
+                     (conj sr s)
+                     (conj visit s)))))))))
+
+(defn part1 [file-path]
+  (find-in  file-path "SHOVEL"))
 
 (t/set-test part1
-            (t/is (= :boom (part1 "example.txt"))))
-            ; (t/is (= :boom (part1 "input.txt"))))
+            (t/is (= [10185 13797] (part1 "example.txt")))
+            (t/is (= [13594 15978] (part1 "input.txt"))))
 
-; (defn part2 [file-path] :part2)
+(defn part2 [file-path]
+  (find-in file-path "X"))
 
-; (t/set-test part2
-;             (t/is (= :boom (part2 "example.txt")))
-;             (t/is (= :boom (part2 "input.txt"))))
-
-; A is at 10606,13707
-; B is +17,-161 from A
-; C is -91,+60 from D
-; E is at 10379,13888
-; G is +0,-0 from H
-; SHOVEL is between F and C
-; F is at 9960,13817
-; D is between E and B
+(t/set-test part2
+            (t/is (= :boom (part2 "input.txt"))))
 
 
 
