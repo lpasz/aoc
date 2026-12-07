@@ -33,6 +33,6 @@ def solve(path):
     return model[x("X")].as_long(), model[y("X")].as_long()
 
 
-x, y = solve("assets/aoc26/day07/input.txt")
-print(f"part2: {x},{y}")
-assert (10536, 10339) == (x, y)
+part1 = solve("assets/aoc26/day07/input.txt")
+print(f"part2: {part1}")
+assert (10536, 10339) == part1
