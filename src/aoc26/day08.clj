@@ -33,27 +33,20 @@
 (t/set-test part1
             (t/is (= "dceacbed" (part1 "example.txt")))
             (t/is (= "sdpbwhcbpghcssbw" (part1 "input.txt"))))
-
-(defn password-idxs [start size]
-  (->> (range start (+ start size))
-       (map dec)))
-
-(defn unstep-idx [seed target-idx]
-  (let [seed-size (count seed)]
-    (loop [step 0
-           size seed-size]
-      (cond (< target-idx seed-size) (seed target-idx)
-            (> size target-idx)
-            (let [step-start-idx (- size step)
-                  step-target-idx (- target-idx step-start-idx)
-                  new-idx (- (* 2 step) 2 step-target-idx)]
-              (unstep-idx seed new-idx))
-            :else (recur (inc step) (+ size (inc step)))))))
+(defn unstep-pos
+  "seed is a vector, index start at 0 and target-pos is actual position, so it starts at 1"
+  [seed target-pos]
+  (loop [step 0
+         size (count seed)]
+    (cond (<= target-pos (count seed)) (seed (dec target-pos))
+          (<= target-pos size) (unstep-pos seed (+ step (- size target-pos)))
+          :else (recur (inc step) (+ size (inc step))))))
 
 (defn part2 [file-path]
-  (let [[seed s len] (parse file-path)]
-    (->> (password-idxs (+ 100000000000000 s) len)
-         (map #(unstep-idx seed %))
+  (let [[seed s len] (parse file-path)
+        start (+ 100000000000000 s)]
+    (->> (range start (+ start len))
+         (map #(unstep-pos seed %))
          (apply str))))
 
 (t/set-test part2
