@@ -80,30 +80,35 @@
                 (fn [[_ w a b]] [[{w 2 a -1 b -1} 0]
                                  [{w 2 a -1 b -1} 0]]))))))
 
-(defn replace-point [[points total :as row]
-                     [point [pivot-points pivot-total]]]
-  (if-let [coef (points point)]
-    [(->> (update-vals pivot-points #(* -1 coef %))
-          (merge-with + points)
+; Elimination/substitution over linear equations.
+; equation = [coefficients-by-variable constant-term], e.g. [{"W" 1 "A" -1} 2] means W - A = 2
+(defn substitute-variable
+  [[coefficients-by-variable constant-term :as equation]
+   [variable-name [solved-coefficients-by-variable solved-constant-term]]]
+  (if-let [coefficient (coefficients-by-variable variable-name)]
+    [(->> (update-vals solved-coefficients-by-variable #(* (- coefficient) %))
+          (merge-with + coefficients-by-variable)
           (remove (comp zero? val))
           (into {}))
-     (- total (* coef pivot-total))]
-    row))
+     (- constant-term (* coefficient solved-constant-term))]
+    equation))
 
-(defn solve [equations itm]
-  (-> (reduce (fn [pivots equation]
-                (let [[points total] (reduce replace-point equation pivots)]
-                  (if (empty? points)
-                    pivots
-                    (let [[point coef] (first points)
-                          pivot [(update-vals points #(/ % coef))
-                                 (/ total coef)]]
-                      (-> pivots
-                          (update-vals #(replace-point % [point pivot]))
-                          (assoc point pivot))))))
-              {} equations)
-      (c/insp)
-      (get itm)
+(defn solve [equations target-variable-name]
+  (-> (reduce
+       (fn [solved-equations-by-variable equation]
+         (let [[coefficients-by-variable constant-term] (reduce substitute-variable
+                                                                equation
+                                                                solved-equations-by-variable)]
+           (if (empty? coefficients-by-variable)
+             solved-equations-by-variable
+             (let [[variable-name coefficient] (first coefficients-by-variable)
+                   normalized-equation [(update-vals coefficients-by-variable #(/ % coefficient))
+                                        (/ constant-term coefficient)]]
+               (-> solved-equations-by-variable
+                   (update-vals #(substitute-variable % [variable-name normalized-equation]))
+                   (assoc variable-name normalized-equation))))))
+       {} equations)
+      (get target-variable-name)
       (second)))
 
 (defn part2 [file-path]
@@ -113,4 +118,4 @@
     [x y]))
 
 (t/set-test part2
-            (t/is (= [10536 10339 1] (part2 "input.txt"))))
+            (t/is (= [10536 10339] (part2 "input.txt"))))

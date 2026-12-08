@@ -1,10 +1,10 @@
 [tools]
 java = "temurin-25"
 clojure = "1.12.7.1681"
-python = "3.13.18"
+# python = "3.13.18"
 
-[env]
-_.python.venv = { path = ".venv", create = true }
+# [env]
+# _.python.venv = { path = ".venv", create = true }
 
 [tasks.repl]
 run = "sh ~/.config/helix/repl.sh"
