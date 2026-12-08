@@ -30,9 +30,13 @@
 
 (defn part1 [file-path] (apply seeder (parse file-path)))
 
-; (t/set-test part1
-;             (t/is (= "dceacbed" (part1 "example.txt")))
-;             (t/is (= "sdpbwhcbpghcssbw" (part1 "input.txt"))))
+(t/set-test part1
+            (t/is (= "dceacbed" (part1 "example.txt")))
+            (t/is (= "sdpbwhcbpghcssbw" (part1 "input.txt"))))
+
+(defn password-idxs [start size]
+  (->> (range start (+ start size))
+       (map dec)))
 
 (defn unstep-idx [seed target-idx]
   (let [seed-size (count seed)]
@@ -46,16 +50,14 @@
               (unstep-idx seed new-idx))
             :else (recur (inc step) (+ size (inc step)))))))
 
-; (defn part2 [file-path]
-;   (let [[seed s len] (parse file-path)]
-;     (seeder seed (+ 100000000000000 s) len)))
+(defn part2 [file-path]
+  (let [[seed s len] (parse file-path)
+        seed-vec (vec seed)]
+    (->> (password-idxs (+ 100000000000000 s) len)
+         (map #(unstep-idx seed-vec %))
+         (apply str))))
 
-; (t/set-test part2
-;             (t/is (= :boom (part2 "example.txt")))
-;             (t/is (= :boom (part2 "input.txt"))))
-
-(->> (range (+ 100000000000000 1267) (+ 100000000000000 16 1267))
-     (map dec)
-     (map #(unstep-idx (vec "swbchgpd") %))
-     (apply str))
+(t/set-test part2
+            (t/is (= "edebcaac" (part2 "example.txt")))
+            (t/is (= "dppcsdpghwbsdpgc" (part2 "input.txt"))))
 
