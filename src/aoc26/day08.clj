@@ -7,13 +7,13 @@
   (->> (c/get-input p)
        (str/split-lines)
        (map #(condp re-matches %
-               #"Seed: (\w+)" :>> (fn [[_ seed]] seed)
+               #"Seed: (\w+)" :>> (fn [[_ seed]] (vec seed))
                #"Password start: (\d+)" :>> (fn [[_ start]] (parse-long start))
                #"Password length: (\d+)" :>> (fn [[_ end]] (parse-long end))))))
 
 (defn seeder [seed start len]
   (let [max-len (+ start len)]
-    (loop [password (vec seed)
+    (loop [password seed
            n 0]
       (if (>= (count password) max-len)
         (->> (range start max-len)
@@ -51,10 +51,9 @@
             :else (recur (inc step) (+ size (inc step)))))))
 
 (defn part2 [file-path]
-  (let [[seed s len] (parse file-path)
-        seed-vec (vec seed)]
+  (let [[seed s len] (parse file-path)]
     (->> (password-idxs (+ 100000000000000 s) len)
-         (map #(unstep-idx seed-vec %))
+         (map #(unstep-idx seed %))
          (apply str))))
 
 (t/set-test part2
