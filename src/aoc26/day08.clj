@@ -3,44 +3,44 @@
             [clojure.string :as str]
             [clojure.test :as t]))
 
-(defn part1 [file-path] :part1)
+(defn parse [p]
+  (->> (c/get-input p)
+       (str/split-lines)
+       (map #(condp re-matches %
+               #"Seed: (\w+)" :>> (fn [[_ seed]] seed)
+               #"Password start: (\d+)" :>> (fn [[_ start]] (parse-long start))
+               #"Password length: (\d+)" :>> (fn [[_ end]] (parse-long end))))))
 
-(defn)
+(defn seeder [seed start len]
+  (let [max-len (+ start len)]
+    (loop [password (vec seed)
+           n 0]
+      (if (>= (count password) max-len)
+        (->> (range start max-len)
+             (map dec)
+             (map password)
+             (apply str))
+        (recur (->> (range n max-len)
+                    (take n)
+                    (reverse)
+                    (map dec)
+                    (map password)
+                    (reduce conj password))
+               (inc n))))))
+
+(defn part1 [file-path] (apply seeder (parse file-path)))
 
 (t/set-test part1
-            (t/is (= :boom (part1 "example.txt")))
-            (t/is (= :boom (part1 "input.txt"))))
+            (t/is (= "dceacbed" (part1 "example.txt")))
+            (t/is (= "sdpbwhcbpghcssbw" (part1 "input.txt"))))
 
-(defn part2 [file-path] :part2)
+(defn part2 [file-path]
+  (let [[seed s len] (parse file-path)]
+    (seeder seed (+ 100000000000000 s) len)))
 
 (t/set-test part2
             (t/is (= :boom (part2 "example.txt")))
             (t/is (= :boom (part2 "input.txt"))))
 
-; Seed: abcde
-; Password start: 60
-; Password length: 8
-;
-(defn seeder [seed stop]
-  (loop [password (vec seed)
-         n 0]
-    (c/insp {:password (apply str password)
-             :n n})
-    (if (>= (count password) stop)
-      password
-      (recur (->> (range n 68)
-                  (take n)
-                  (reverse)
-                  (map dec)
-                  (map password)
-                  (c/tap [c] (c/insp {:adds (apply str c)}))
-                  (reduce conj password)
-                  ; (c/tap [c] (c/insp {:after (apply str c)}))
-;;
-                  )
-             (inc n)))))
-
-(let [seeder (seeder "abcde" 68)]
-  (apply str (vals seeder)))
 
 
