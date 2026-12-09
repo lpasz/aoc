@@ -50,42 +50,44 @@
                 closed-left?  (closed-left? left)
                 closed-right? (closed-right? right)]
             (cond
-              (and closed-up? closed-left?) [\F (calc-print-time \F coord)]
-              (and closed-up? closed-right?) [\7 (calc-print-time \7 coord)]
-              (and closed-down? closed-left?) [\L (calc-print-time \L coord)]
-              (and closed-down? closed-right?) [\J (calc-print-time \J coord)]
+              (and closed-up? closed-left?) \F
+              (and closed-up? closed-right?) \7
+              (and closed-down? closed-left?) \L
+              (and closed-down? closed-right?) \J
 
-              (and closed-up? closed-down?) [\- (calc-print-time \- coord)]
-              (and closed-left? closed-right?) [\| (calc-print-time \| coord)]
+              (and closed-up? closed-down?) \-
+              (and closed-left? closed-right?) \|
 
-              (and open-up? open-down?) [\| (calc-print-time \| coord)]
-              (and open-left? open-right?) [\- (calc-print-time \- coord)]
+              (and open-up? open-down?) \|
+              (and open-left? open-right?) \-
 
-              (and open-up? open-left?) [\J (calc-print-time \J coord)]
-              (and open-up? open-right?) [\L (calc-print-time \L coord)]
-              (and open-down? open-left?) [\7 (calc-print-time \7 coord)]
-              (and open-down? open-right?) [\F (calc-print-time \F coord)]
+              (and open-up? open-left?) \J
+              (and open-up? open-right?) \L
+              (and open-down? open-left?) \7
+              (and open-down? open-right?) \F
               :else nil))))))
 
-(defn replace-possible [mtx printed]
-  (let [[new-mtx printed] (reduce
-                           (fn [[mtx cnt] [coord itm]]
-                             (if-let [[print time] (single-possibility mtx coord itm)]
-                               [(assoc mtx coord print) (+ cnt time)]
-                               [mtx cnt]))
-                           [mtx printed]
-                           mtx)]
+(defn replace-possible [mtx]
+  (let [new-mtx (reduce (fn [mtx [coord itm]]
+                          (if-let [shape (single-possibility mtx coord itm)]
+                            (assoc mtx coord shape)
+                            mtx))
+                        mtx
+                        mtx)]
     (if (= new-mtx mtx)
-      [new-mtx printed]
-      (recur new-mtx printed))))
+      new-mtx
+      (recur new-mtx))))
+
+(defn print-time [mtx]
+  (->> mtx
+       (map (fn [[coord printed]] (calc-print-time printed coord)))
+       (c/sum)))
 
 (defn part1 [file-path]
-  (let [[mtx _time] (-> (c/get-input file-path)
-                        (c/to-matrix)
-                        (replace-possible 0))]
-    (->> mtx
-         (map (fn [[coord printed]] (calc-print-time printed coord)))
-         (c/sum))))
+  (-> (c/get-input file-path)
+      (c/to-matrix)
+      (replace-possible)
+      (print-time)))
 
 (t/set-test part1
             (t/is (= 50104 (part1 "example.txt")))
@@ -134,12 +136,11 @@
 (defn settle [mtx coord shape]
   (-> mtx
       (assoc coord shape)
-      (replace-possible 0)
-      (first)))
+      (replace-possible)))
 
 (defn place [mtx coord shape]
   (reduce (fn [mtx pos]
-            (if-let [[shape _time] (single-possibility mtx pos (mtx pos))]
+            (if-let [shape (single-possibility mtx pos (mtx pos))]
               (assoc mtx pos shape)
               mtx))
           (assoc mtx coord shape)
@@ -163,13 +164,10 @@
 (defn part2 [file-path]
   (loop [mtx (-> (c/get-input file-path)
                  (c/to-matrix)
-                 (replace-possible 0)
-                 (first))]
+                 (replace-possible))]
     (let [nxt (replace-open mtx)]
       (if (= nxt mtx)
-        (->> mtx
-             (map (fn [[coord printed]] (calc-print-time printed coord)))
-             (c/sum))
+        (print-time mtx)
         (recur nxt)))))
 
 (t/set-test part2
