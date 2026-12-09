@@ -49,23 +49,23 @@
                 closed-down?  (closed-down? down)
                 closed-left?  (closed-left? left)
                 closed-right? (closed-right? right)]
-          (cond
-            (and closed-up? closed-left?) [\F (calc-print-time \F coord)]
-            (and closed-up? closed-right?) [\7 (calc-print-time \7 coord)]
-            (and closed-down? closed-left?) [\L (calc-print-time \L coord)]
-            (and closed-down? closed-right?) [\J (calc-print-time \J coord)]
+            (cond
+              (and closed-up? closed-left?) [\F (calc-print-time \F coord)]
+              (and closed-up? closed-right?) [\7 (calc-print-time \7 coord)]
+              (and closed-down? closed-left?) [\L (calc-print-time \L coord)]
+              (and closed-down? closed-right?) [\J (calc-print-time \J coord)]
 
-            (and closed-up? closed-down?) [\- (calc-print-time \- coord)]
-            (and closed-left? closed-right?) [\| (calc-print-time \| coord)]
+              (and closed-up? closed-down?) [\- (calc-print-time \- coord)]
+              (and closed-left? closed-right?) [\| (calc-print-time \| coord)]
 
-            (and open-up? open-down?) [\| (calc-print-time \| coord)]
-            (and open-left? open-right?) [\- (calc-print-time \- coord)]
+              (and open-up? open-down?) [\| (calc-print-time \| coord)]
+              (and open-left? open-right?) [\- (calc-print-time \- coord)]
 
-            (and open-up? open-left?) [\J (calc-print-time \J coord)]
-            (and open-up? open-right?) [\L (calc-print-time \L coord)]
-            (and open-down? open-left?) [\7 (calc-print-time \7 coord)]
-            (and open-down? open-right?) [\F (calc-print-time \F coord)]
-            :else nil))))))
+              (and open-up? open-left?) [\J (calc-print-time \J coord)]
+              (and open-up? open-right?) [\L (calc-print-time \L coord)]
+              (and open-down? open-left?) [\7 (calc-print-time \7 coord)]
+              (and open-down? open-right?) [\F (calc-print-time \F coord)]
+              :else nil))))))
 
 (defn replace-possible [mtx printed]
   (let [[new-mtx printed] (reduce
@@ -82,22 +82,93 @@
 (defn part1 [file-path]
   (let [[mtx _time] (-> (c/get-input file-path)
                         (c/to-matrix)
-                        (replace-possible 0))
-        time (->> mtx
-                  (map (fn [[coord printed]] (calc-print-time printed coord)))
-                  (c/sum))]
-    (c/print-matrix mtx)
-    (c/insp time)
-    time))
+                        (replace-possible 0))]
+    (->> mtx
+         (map (fn [[coord printed]] (calc-print-time printed coord)))
+         (c/sum))))
 
 (t/set-test part1
             (t/is (= 50104 (part1 "example.txt")))
             (t/is (= 1853455 (part1 "example2.txt")))
             (t/is (= 290521 (part1 "example3.txt")))
-            (t/is (= :boom (part1 "input.txt"))))
+            (t/is (= 7976009703 (part1 "input.txt"))))
 
-; (defn part2 [file-path] :part2)
+(def shapes {\| #{:up :down}
+             \- #{:<- :->}
+             \F #{:down :->}
+             \7 #{:down :<-}
+             \L #{:up :->}
+             \J #{:up :<-}})
 
-; (t/set-test part2
-;             (t/is (= :boom (part2 "example.txt")))
-;             (t/is (= :boom (part2 "input.txt"))))
+(def inv {:up :down
+          :down :up
+          :<- :->
+          :-> :<-})
+
+(defn leave-dir [value enter]
+  (let [sides (shapes value #{})]
+    (when (sides enter)
+      (first (disj sides enter)))))
+
+(defn ring-size [mtx start]
+  (loop [coord start
+         side (first (shapes (mtx start)))
+         n 1]
+    (let [nxt ((c/directions coord) side)
+          out (leave-dir (mtx nxt) (inv side))]
+      (cond (nil? out) nil
+            (= nxt start) n
+            :else (recur nxt out (inc n))))))
+
+(defn candidates [mtx coord]
+  (->> shapes
+       (filter (fn [[_shape sides]]
+                 (every? (fn [[side pos]]
+                           (let [v (get mtx pos \#)]
+                             (or (= v \.)
+                                 (= (contains? sides side)
+                                    (contains? (shapes v #{}) (inv side))))))
+                         (c/directions coord))))
+       (map key)))
+
+(defn settle [mtx coord shape]
+  (-> mtx
+      (assoc coord shape)
+      (replace-possible 0)
+      (first)))
+
+(defn small-ring? [mtx total coord]
+  (let [n (ring-size mtx coord)]
+    (and n (< n total))))
+
+(defn replace-open [mtx]
+  (let [total (count (c/reject #(= \# (val %)) mtx))]
+    (reduce (fn [acc coord]
+              (let [[a b :as options] (when (= \. (acc coord)) (candidates acc coord))]
+                (if (not= 2 (count options))
+                  acc
+                  (let [with-a (settle acc coord a)
+                        with-b (settle acc coord b)]
+                    (cond (small-ring? with-a total coord) with-b
+                          (small-ring? with-b total coord) with-a
+                          :else acc)))))
+            mtx
+            (keys mtx))))
+
+(defn part2 [file-path]
+  (loop [mtx (-> (c/get-input file-path)
+                 (c/to-matrix)
+                 (replace-possible 0)
+                 (first))]
+    (let [nxt (replace-open mtx)]
+      (if (= nxt mtx)
+        (->> mtx
+             (map (fn [[coord printed]] (calc-print-time printed coord)))
+             (c/sum))
+        (recur nxt)))))
+
+(t/set-test part2
+            (t/is (= 50104 (part2 "example.txt")))
+            (t/is (= 662985 (part2 "example3.txt")))
+            (t/is (= 2663193 (part2 "example2.txt")))
+            (t/is (= 8752893467 (part2 "input.txt"))))
