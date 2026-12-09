@@ -137,6 +137,14 @@
       (replace-possible 0)
       (first)))
 
+(defn place [mtx coord shape]
+  (reduce (fn [mtx pos]
+            (if-let [[shape _time] (single-possibility mtx pos (mtx pos))]
+              (assoc mtx pos shape)
+              mtx))
+          (assoc mtx coord shape)
+          (vals (c/directions coord))))
+
 (defn small-ring? [mtx total coord]
   (let [n (ring-size mtx coord)]
     (and n (< n total))))
@@ -145,13 +153,10 @@
   (let [total (count (c/reject #(= \# (val %)) mtx))]
     (reduce (fn [acc coord]
               (let [[a b :as options] (when (= \. (acc coord)) (candidates acc coord))]
-                (if (not= 2 (count options))
-                  acc
-                  (let [with-a (settle acc coord a)
-                        with-b (settle acc coord b)]
-                    (cond (small-ring? with-a total coord) with-b
-                          (small-ring? with-b total coord) with-a
-                          :else acc)))))
+                (cond (not= 2 (count options)) acc
+                      (small-ring? (place acc coord a) total coord) (settle acc coord b)
+                      (small-ring? (place acc coord b) total coord) (settle acc coord a)
+                      :else acc)))
             mtx
             (keys mtx))))
 
