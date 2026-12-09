@@ -3,17 +3,6 @@
             [clojure.string :as str]
             [clojure.test :as t]))
 
-; # is an obstruction; no traces can pass through this tile.
-; . is a damaged trace. A trace clearly was supposed to be here, but you can't tell what shape it needs to be.
-; | is a vertical trace. It connects to the tiles above and below it.
-; - is a horizontal trace. It connects to its left and right.
-; The last four types of tiles are all corner-shaped traces:
-
-;     F connects to the tile below it and the tile to the right.
-;     7 connects to the tile below it and the tile to the left.
-;     L connects to the tile above it and the tile to the right.
-;     J connects to the tile above it and the tile to the left.
-
 (defn calc-print-time [print [x y]]
   (case print
     \| (* 2 (+ (inc y) (* 1000 x)))
@@ -23,8 +12,6 @@
     \L (* 11 (+ (inc y) (* 1000 x)))
     \J (* 13 (+ (inc y) (* 1000 x)))
     0))
-
-; However, these are only the base print times; to find the actual print time of a tile, you need to multiply the base print time by the tile's position factor. The position factor starts at 1; it goes up by 1 for each tile between this tile and the top edge of the board, and it goes up by 1000 for each tile between this tile and the left edge of the board.
 
 (defn open-down?    [tile] (contains? #{\| \L \J} tile))
 (defn open-up?  [tile] (contains? #{\| \F \7} tile))
@@ -133,11 +120,6 @@
                          (c/directions coord))))
        (map key)))
 
-(defn settle [mtx coord shape]
-  (-> mtx
-      (assoc coord shape)
-      (replace-possible)))
-
 (defn place [mtx coord shape]
   (reduce (fn [mtx pos]
             (if-let [shape (single-possibility mtx pos (mtx pos))]
@@ -154,10 +136,13 @@
   (let [total (count (c/reject #(= \# (val %)) mtx))]
     (reduce (fn [acc coord]
               (let [[a b :as options] (when (= \. (acc coord)) (candidates acc coord))]
-                (cond (not= 2 (count options)) acc
-                      (small-ring? (place acc coord a) total coord) (settle acc coord b)
-                      (small-ring? (place acc coord b) total coord) (settle acc coord a)
-                      :else acc)))
+                (if (not= 2 (count options))
+                  acc
+                  (let [with-a (place acc coord a)
+                        with-b (place acc coord b)]
+                    (cond (small-ring? with-a total coord) with-b
+                          (small-ring? with-b total coord) with-a
+                          :else acc)))))
             mtx
             (keys mtx))))
 
@@ -165,7 +150,9 @@
   (loop [mtx (-> (c/get-input file-path)
                  (c/to-matrix)
                  (replace-possible))]
-    (let [nxt (replace-open mtx)]
+    (let [nxt (-> mtx
+                  (replace-open)
+                  (replace-possible))]
       (if (= nxt mtx)
         (print-time mtx)
         (recur nxt)))))
