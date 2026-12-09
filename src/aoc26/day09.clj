@@ -1,0 +1,103 @@
+(ns aoc26.day09
+  (:require [core :as c]
+            [clojure.string :as str]
+            [clojure.test :as t]))
+
+; # is an obstruction; no traces can pass through this tile.
+; . is a damaged trace. A trace clearly was supposed to be here, but you can't tell what shape it needs to be.
+; | is a vertical trace. It connects to the tiles above and below it.
+; - is a horizontal trace. It connects to its left and right.
+; The last four types of tiles are all corner-shaped traces:
+
+;     F connects to the tile below it and the tile to the right.
+;     7 connects to the tile below it and the tile to the left.
+;     L connects to the tile above it and the tile to the right.
+;     J connects to the tile above it and the tile to the left.
+
+(defn calc-print-time [print [x y]]
+  (case print
+    \| (* 2 (+ (inc y) (* 1000 x)))
+    \- (* 3 (+ (inc y) (* 1000 x)))
+    \F (* 5 (+ (inc y) (* 1000 x)))
+    \7 (* 7 (+ (inc y) (* 1000 x)))
+    \L (* 11 (+ (inc y) (* 1000 x)))
+    \J (* 13 (+ (inc y) (* 1000 x)))
+    0))
+
+; However, these are only the base print times; to find the actual print time of a tile, you need to multiply the base print time by the tile's position factor. The position factor starts at 1; it goes up by 1 for each tile between this tile and the top edge of the board, and it goes up by 1000 for each tile between this tile and the left edge of the board.
+
+(defn open-down?    [tile] (contains? #{\| \L \J} tile))
+(defn open-up?  [tile] (contains? #{\| \F \7} tile))
+(defn open-right?  [tile] (contains? #{\- \7 \J} tile))
+(defn open-left? [tile] (contains? #{\- \F \L} tile))
+(defn closed-up?    [tile] (contains? #{\# \- \L \J} tile))
+(defn closed-down?  [tile] (contains? #{\# \- \7 \F} tile))
+(defn closed-left?  [tile] (contains? #{\# \| \7 \J} tile))
+(defn closed-right? [tile] (contains? #{\# \| \L \F} tile))
+
+(defn single-possibility [mtx coord value]
+  (when (= value \.)
+    (->> (c/up-down-left-right coord)
+         (map #(get mtx % \#))
+         (c/then
+          [[up down left right]]
+          (let [open-down?    (open-down? down)
+                open-up?  (open-up? up)
+                open-right?  (open-right? right)
+                open-left? (open-left? left)
+                closed-up?    (closed-up? up)
+                closed-down?  (closed-down? down)
+                closed-left?  (closed-left? left)
+                closed-right? (closed-right? right)]
+          (cond
+            (and closed-up? closed-left?) [\F (calc-print-time \F coord)]
+            (and closed-up? closed-right?) [\7 (calc-print-time \7 coord)]
+            (and closed-down? closed-left?) [\L (calc-print-time \L coord)]
+            (and closed-down? closed-right?) [\J (calc-print-time \J coord)]
+
+            (and closed-up? closed-down?) [\- (calc-print-time \- coord)]
+            (and closed-left? closed-right?) [\| (calc-print-time \| coord)]
+
+            (and open-up? open-down?) [\| (calc-print-time \| coord)]
+            (and open-left? open-right?) [\- (calc-print-time \- coord)]
+
+            (and open-up? open-left?) [\J (calc-print-time \J coord)]
+            (and open-up? open-right?) [\L (calc-print-time \L coord)]
+            (and open-down? open-left?) [\7 (calc-print-time \7 coord)]
+            (and open-down? open-right?) [\F (calc-print-time \F coord)]
+            :else nil))))))
+
+(defn replace-possible [mtx printed]
+  (let [[new-mtx printed] (reduce
+                           (fn [[mtx cnt] [coord itm]]
+                             (if-let [[print time] (single-possibility mtx coord itm)]
+                               [(assoc mtx coord print) (+ cnt time)]
+                               [mtx cnt]))
+                           [mtx printed]
+                           mtx)]
+    (if (= new-mtx mtx)
+      [new-mtx printed]
+      (recur new-mtx printed))))
+
+(defn part1 [file-path]
+  (let [[mtx _time] (-> (c/get-input file-path)
+                        (c/to-matrix)
+                        (replace-possible 0))
+        time (->> mtx
+                  (map (fn [[coord printed]] (calc-print-time printed coord)))
+                  (c/sum))]
+    (c/print-matrix mtx)
+    (c/insp time)
+    time))
+
+(t/set-test part1
+            (t/is (= 50104 (part1 "example.txt")))
+            (t/is (= 1853455 (part1 "example2.txt")))
+            (t/is (= 290521 (part1 "example3.txt")))
+            (t/is (= :boom (part1 "input.txt"))))
+
+; (defn part2 [file-path] :part2)
+
+; (t/set-test part2
+;             (t/is (= :boom (part2 "example.txt")))
+;             (t/is (= :boom (part2 "input.txt"))))
