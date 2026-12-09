@@ -823,3 +823,65 @@
 
 (defn digits-to-number [number-seq]
   (reduce (fn [acc n] (+ (* acc 10) n)) 0 number-seq))
+
+;; Linear systems.
+;;
+;; A linear equation is an augmented row [coefficients constant], meaning
+;;   (reduce + (map * coefficient variable)) = constant,
+;; e.g. [{"W" 1 "A" -1} 2] means W - A = 2.
+;;
+;; (gauss-jordan-elimination equations) returns {variable-name solved-equation},
+;; with every solved equation normalized so its variable has coefficient 1.
+(defn- substitute
+  [[coefficients constant :as equation]
+   [variable-name [solved-coefficients solved-constant]]]
+  (if-let [coefficient (coefficients variable-name)]
+    [(->> (update-vals solved-coefficients #(* (- coefficient) %))
+          (merge-with + coefficients)
+          (remove (comp zero? val))
+          (into {}))
+     (- constant (* coefficient solved-constant))]
+    equation))
+
+(defn- substitute-solved-variables [equation solved-equations]
+  (reduce substitute equation solved-equations))
+
+(defn- divide-both-sides [[coefficients constant] divisor]
+  [(update-vals coefficients #(/ % divisor)) (/ constant divisor)])
+
+(defn- solve-for-variable
+  "Isolate the first variable of `equation` by dividing through by its
+   coefficient. Returns [variable-name solved-equation]."
+  [[coefficients _ :as equation]]
+  (let [[variable-name coefficient] (first coefficients)]
+    [variable-name (divide-both-sides equation coefficient)]))
+
+(defn- no-variables?
+  "True when substitution eliminated every variable, leaving a constant
+   equation (0 = constant)."
+  [[coefficients _]]
+  (empty? coefficients))
+
+(defn- back-substitute
+  "Substitute a newly solved variable into every previously solved equation,
+   keeping each one reduced against the variables solved so far."
+  [solved-equations [variable-name solved-equation]]
+  (update-vals solved-equations #(substitute % [variable-name solved-equation])))
+
+(defn gauss-jordan-elimination
+  "Solve a linear system by Gauss-Jordan elimination (via substitution).
+
+    [{\"W\" 1 \"A\" -2} 2] which is the equation W - 2A == 2
+   `equations` is a collection of [coefficients constant] rows. Returns
+   {variable-name solved-equation} for each variable that could be isolated."
+  [equations]
+  (reduce
+   (fn [solved-equations equation]
+     (let [reduced-equation (substitute-solved-variables equation solved-equations)]
+       (if (no-variables? reduced-equation)
+         solved-equations
+         (let [[variable-name solved-equation] (solve-for-variable reduced-equation)]
+           (-> solved-equations
+               (back-substitute [variable-name solved-equation])
+               (assoc variable-name solved-equation))))))
+   {} equations))
