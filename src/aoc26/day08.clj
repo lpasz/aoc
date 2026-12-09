@@ -33,6 +33,7 @@
 (t/set-test part1
             (t/is (= "dceacbed" (part1 "example.txt")))
             (t/is (= "sdpbwhcbpghcssbw" (part1 "input.txt"))))
+
 (defn unstep-pos
   "seed is a vector, index start at 0 and target-pos is actual position, so it starts at 1"
   [seed target-pos]
