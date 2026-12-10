@@ -600,6 +600,15 @@
        (map (fn [[coord ncoords]] [coord (into (sorted-map) ncoords)]))
        (into (sorted-map))))
 
+(defn matrix-to-unweighted-graph
+  ([mtx] (matrix-to-unweighted-graph mtx (returns true)))
+  ([mtx valid?]
+   (->> mtx
+        (filter #(valid? (second %)))
+        (keys)
+        (map (fn [coord] [coord (set (filter #(valid? (mtx %)) (up-down-left-right coord)))]))
+        (into (sorted-map)))))
+
 (defn unweighted-graph?
   "True when g has the shape {node #{neighbours}}.
 
