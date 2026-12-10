@@ -19,17 +19,19 @@
                       (map (fn [mtx] (c/filter-by-value #(not= \# %) mtx)))
                       (map #(into (sorted-map) %))))))))
 
+(defn individual-distances [mtxs]
+  (->> mtxs
+       (map (fn [m]
+              (let [robot-coord (->> m (c/filter-by-value #(= \@ %)) (ffirst))
+                    shelter-coord (->> m (c/filter-by-value #(= \S %)) (ffirst))
+                    g (c/matrix-to-unweighted-graph m some?)]
+                ((c/unweighted-graph-distances g robot-coord) shelter-coord))))))
+
 (defn part1 [file-path]
   (->> file-path
        (parse)
-       (map (fn [mtxs]
-              (->> mtxs
-                   (map (fn [m]
-                          (let [robot-coord (->> m (c/filter-by-value #(= \@ %)) (ffirst))
-                                shelter-coord (->> m (c/filter-by-value #(= \S %)) (ffirst))
-                                g (c/matrix-to-unweighted-graph m some?)]
-                            ((c/unweighted-graph-distances g robot-coord) shelter-coord))))
-                   (c/sum))))
+       (map individual-distances)
+       (map c/sum)
        (c/product)))
 
 (t/set-test part1
@@ -84,4 +86,6 @@
 
 (t/set-test part2
             (t/is (= 11424 (part2 "example.txt")))
-            (t/is (= :boom (part2 "input.txt"))))
+            ; (t/is (= :boom (part2 "input.txt")))
+            ;;
+            )
