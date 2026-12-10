@@ -89,11 +89,6 @@
              \L #{:up :->}
              \J #{:up :<-}})
 
-(def inv {:up :down
-          :down :up
-          :<- :->
-          :-> :<-})
-
 (defn leave-dir [value enter]
   (let [sides (shapes value #{})]
     (when (sides enter)
@@ -104,21 +99,29 @@
          side (first (shapes (mtx start)))
          n 1]
     (let [nxt ((c/directions coord) side)
-          out (leave-dir (mtx nxt) (inv side))]
+          out (leave-dir (mtx nxt) (c/oposite-dir side))]
       (cond (nil? out) nil
             (= nxt start) n
             :else (recur nxt out (inc n))))))
 
 (defn candidates [mtx coord]
-  (->> shapes
-       (filter (fn [[_shape sides]]
-                 (every? (fn [[side pos]]
-                           (let [v (get mtx pos \#)]
-                             (or (= v \.)
-                                 (= (contains? sides side)
-                                    (contains? (shapes v #{}) (inv side))))))
-                         (c/directions coord))))
-       (map key)))
+  (when (= \. (mtx coord))
+    (->> shapes
+         (filter
+          (fn [[_shape candidate-sides]]
+            (every?
+             (fn [[next-side next-coord]]
+               (let [next-shape (get mtx next-coord \#)
+                     candidate-connect-next? (contains? candidate-sides next-side)
+                     next-connect-back? (contains? (shapes next-shape #{}) (c/oposite-dir next-side))
+                     repairable-dmg? (= \. next-shape)
+                     both-connect? (= true candidate-connect-next? next-connect-back?)
+                     none-connect? (= false candidate-connect-next? next-connect-back?)]
+                 (or repairable-dmg?
+                     both-connect?
+                     none-connect?)))
+             (c/directions coord))))
+         (map key))))
 
 (defn place [mtx coord shape]
   (reduce (fn [mtx pos]
@@ -135,7 +138,7 @@
 (defn replace-open [mtx]
   (let [total (count (c/reject #(= \# (val %)) mtx))]
     (reduce (fn [acc coord]
-              (let [[a b :as options] (when (= \. (acc coord)) (candidates acc coord))]
+              (let [[a b :as options] (candidates acc coord)]
                 (if (not= 2 (count options))
                   acc
                   (let [with-a (place acc coord a)

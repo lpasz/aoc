@@ -161,6 +161,27 @@
   ([pos] (right pos 1))
   ([[x, y] n] [(+ x  n), y]))
 
+(defn move
+  ([dir coord] (move dir coord 1))
+  ([dir coord step]
+   (case dir
+     :up (up coord step)
+     :down (down coord step)
+     :left (left coord step)
+     :right (right coord step)
+     :<- (left coord step)
+     :-> (right coord step))))
+
+(def oposite-dirs {:up :down
+                   :down :up
+                   :left :right
+                   :right :left
+                   :<- :->
+                   :-> :<-})
+
+(defn oposite-dir [dir]
+  (oposite-dirs dir))
+
 (defn flatten-once [coll]
   (mapcat identity coll))
 
@@ -231,7 +252,6 @@
    :down [x (inc y)]
    :<-   [(dec x) y]
    :->   [(inc x) y]})
-
 
 (defn insp
   ([v] (pp/pprint v) v)
