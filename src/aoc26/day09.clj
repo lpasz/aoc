@@ -109,18 +109,19 @@
     (->> shapes
          (filter
           (fn [[_shape candidate-sides]]
-            (every?
-             (fn [[next-side next-coord]]
-               (let [next-shape (get mtx next-coord \#)
-                     candidate-connect-next? (contains? candidate-sides next-side)
-                     next-connect-back? (contains? (shapes next-shape #{}) (c/oposite-dir next-side))
-                     repairable-dmg? (= \. next-shape)
-                     both-connect? (= true candidate-connect-next? next-connect-back?)
-                     none-connect? (= false candidate-connect-next? next-connect-back?)]
-                 (or repairable-dmg?
-                     both-connect?
-                     none-connect?)))
-             (c/directions coord))))
+            (->> coord
+                 (c/directions)
+                 (every?
+                  (fn [[next-side next-coord]]
+                    (let [next-shape (get mtx next-coord \#)
+                          candidate-connect-next? (contains? candidate-sides next-side)
+                          next-connect-back? (contains? (shapes next-shape #{}) (c/oposite-dir next-side))
+                          repairable-dmg? (= \. next-shape)
+                          both-connect? (= true candidate-connect-next? next-connect-back?)
+                          none-connect? (= false candidate-connect-next? next-connect-back?)]
+                      (or repairable-dmg?
+                          both-connect?
+                          none-connect?)))))))
          (map key))))
 
 (defn place [mtx coord shape]
