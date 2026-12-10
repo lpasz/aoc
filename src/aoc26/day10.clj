@@ -57,18 +57,28 @@
 (defn travel-together [gs]
   (let [start-coords (mapv first gs)
         finish-coords (mapv second gs)
-        gs (mapv #(% 2) gs)]
-    (loop [visited #{start-coords}
-           current-coords  #{start-coords}
-           steps 0]
-      (cond
-        (current-coords  finish-coords) steps
-        (empty? current-coords) nil
-        :else (let [nexts (->> current-coords
-                               (mapcat #(broadcast % gs))
-                               (remove visited)
-                               (set))]
-                (recur (into visited nexts) nexts (inc steps)))))))
+        shelter-distances (mapv (fn [[_ shelter-coord g]]
+                                  (c/unweighted-graph-distances g shelter-coord))
+                                gs)
+        gs (mapv #(% 2) gs)
+        heuristic (fn [coords]
+                    (->> (map get shelter-distances coords)
+                         (apply max)))]
+    (loop [open (sorted-set [(heuristic start-coords) 0 start-coords])
+           best-steps {start-coords 0}]
+      (when-let [[_heuristict steps coords :as entry] (first open)]
+        (cond
+          (= coords finish-coords) steps
+          (< (best-steps coords) steps) (recur (disj open entry) best-steps)
+          :else
+          (let [next-steps (inc steps)
+                nexts (->> (broadcast coords gs)
+                           (distinct)
+                           (filter #(< next-steps (best-steps % ##Inf))))]
+            (recur (into (disj open entry)
+                         (map #(vector (+ next-steps (heuristic %)) next-steps %))
+                         nexts)
+                   (into best-steps (map #(vector % next-steps)) nexts))))))))
 
 (defn part2 [file-path]
   (->> file-path
@@ -86,6 +96,6 @@
 
 (t/set-test part2
             (t/is (= 11424 (part2 "example.txt")))
-            ; (t/is (= :boom (part2 "input.txt")))
+            (t/is (= :boom (part2 "input.txt")))
             ;;
             )
