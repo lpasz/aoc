@@ -15,6 +15,15 @@
   ([_acc _assing v1 op1 v2 if v3 op2 v4 acc]
    (load-string  (s/replace (str "(" if " (" op2 " " v3 " " v4 ") (" op1 " " v1 " " v2 ")  acc)") "acc" (str acc)))))
 
+(defn part1 [file-path]
+  (->> (parse file-path)
+       (reduce (fn [accc ops]
+                 (apply accum (conj ops accc))) 2026)))
+
+(t/set-test part1
+            (t/is (= 3545 (part1 "example.txt")))
+            (t/is (= 9104620 (part1 "input.txt"))))
+
 (defn non-empty-range [[rs re]]
   (when (<= rs re) [[rs re]]))
 
@@ -42,16 +51,6 @@
                      (conj acc [larger-start larger-end]))
                    [[larger-start larger-end]])) [])))
 
-(defn part1 [file-path]
-  (->> (parse file-path)
-       (reduce (fn [accc ops]
-                 (apply accum (conj ops accc))) 2026)))
-
-(t/set-test part1
-            (t/is (= 3545 (part1 "example.txt")))
-            (t/is (= 9104620 (part1 "input.txt")))
-            ;;
-            )
 (defn part2 [file-path]
   (->> (parse file-path)
        (reverse)
@@ -61,11 +60,9 @@
                (mapcat #(apply inverse-of-accum (conj ops %)))
                (merge-ranges)))
         [[2026 2026]])
-       (map (fn [[rs re]] (inc (- re rs))))
+       (map (fn [[rs re]] (- (inc re) rs)))
        (c/sum)))
 
 (t/set-test part2
             (t/is (= 40 (part2 "example.txt")))
-            (t/is (= 165945186121400 (part2 "input.txt")))
-            ;;
-            )
+            (t/is (= 165945186121400 (part2 "input.txt"))))
