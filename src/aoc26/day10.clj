@@ -19,19 +19,25 @@
                       (map (fn [mtx] (c/filter-by-value #(not= \# %) mtx)))
                       (map #(into (sorted-map) %))))))))
 
-(defn individual-distances [mtxs]
-  (->> mtxs
-       (map (fn [m]
-              (let [robot-coord (->> m (c/filter-by-value #(= \@ %)) (ffirst))
-                    shelter-coord (->> m (c/filter-by-value #(= \S %)) (ffirst))
-                    g (c/matrix-to-unweighted-graph m some?)]
-                ((c/unweighted-graph-distances g robot-coord) shelter-coord))))))
+(defn robot [m]
+  (let [start (->> m (c/filter-by-value #(= \@ %)) (ffirst))
+        shelter (->> m (c/filter-by-value #(= \S %)) (ffirst))
+        graph (c/matrix-to-unweighted-graph m some?)]
+    {:start start
+     :shelter shelter
+     :graph graph
+     :steps-to-shelter (c/unweighted-graph-distances graph shelter)}))
+
+(defn travel-alone [robots]
+  (->> robots
+       (map (fn [{:keys [start steps-to-shelter]}] (steps-to-shelter start)))
+       (c/sum)))
 
 (defn part1 [file-path]
   (->> file-path
        (parse)
-       (map individual-distances)
-       (map c/sum)
+       (map #(map robot %))
+       (map travel-alone)
        (c/product)))
 
 (t/set-test part1
@@ -40,62 +46,54 @@
             ;
             )
 
-(defn can-move? [g from to]
-  (contains? (g from) to))
+(defn can-move? [graph from to]
+  (contains? (graph from) to))
 
-(defn broadcast [curr-coords gs]
+(defn broadcast [graphs coords]
   (for [dir [:up :down :left :right]]
     (mapv
-     (fn [g coord]
+     (fn [graph coord]
        (let [target (c/move dir coord)]
-         (if (can-move? g coord target)
+         (if (can-move? graph coord target)
            target
            coord)))
-     gs
-     curr-coords)))
+     graphs
+     coords)))
 
-(defn travel-together [gs]
-  (let [start-coords (mapv first gs)
-        finish-coords (mapv second gs)
-        shelter-distances (mapv (fn [[_ shelter-coord g]]
-                                  (c/unweighted-graph-distances g shelter-coord))
-                                gs)
-        gs (mapv #(% 2) gs)
-        heuristic (fn [coords]
-                    (->> (map get shelter-distances coords)
-                         (apply max)))]
-    (loop [open (sorted-set [(heuristic start-coords) 0 start-coords])
-           best-steps {start-coords 0}]
-      (when-let [[_heuristict steps coords :as entry] (first open)]
+(defn steps-left [steps-to-shelter coords]
+  (->> (map get steps-to-shelter coords)
+       (apply max)))
+
+(defn travel-together [robots]
+  (let [start (mapv :start robots)
+        finish (mapv :shelter robots)
+        graphs (mapv :graph robots)
+        steps-left (partial steps-left (mapv :steps-to-shelter robots))]
+    (loop [open (sorted-set [(steps-left start) 0 start])
+           best-steps {start 0}]
+      (when-let [[_total steps coords :as entry] (first open)]
         (cond
-          (= coords finish-coords) steps
+          (= coords finish) steps
           (< (best-steps coords) steps) (recur (disj open entry) best-steps)
           :else
           (let [next-steps (inc steps)
-                nexts (->> (broadcast coords gs)
+                nexts (->> (broadcast graphs coords)
                            (distinct)
                            (filter #(< next-steps (best-steps % ##Inf))))]
             (recur (into (disj open entry)
-                         (map #(vector (+ next-steps (heuristic %)) next-steps %))
+                         (map #(vector (+ next-steps (steps-left %)) next-steps %))
                          nexts)
                    (into best-steps (map #(vector % next-steps)) nexts))))))))
 
 (defn part2 [file-path]
   (->> file-path
        (parse)
-       (map (fn [mtxs]
-              (->> mtxs
-                   (map (fn [m]
-                          (let [robot-coord (->> m (c/filter-by-value #(= \@ %)) (ffirst))
-                                shelter-coord (->> m (c/filter-by-value #(= \S %)) (ffirst))
-                                g (c/matrix-to-unweighted-graph m some?)]
-                            [robot-coord shelter-coord g])))
-                   (vec)
-                   (travel-together))))
+       (map #(map robot %))
+       (map travel-together)
        (c/product)))
 
 (t/set-test part2
             (t/is (= 11424 (part2 "example.txt")))
-            (t/is (= :boom (part2 "input.txt")))
+            (t/is (= 1097652175 (part2 "input.txt")))
             ;;
             )
