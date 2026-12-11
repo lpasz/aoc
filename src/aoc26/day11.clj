@@ -6,6 +6,7 @@
 (defn parse [file]
   (->> (c/get-input file)
        (re-seq #"w+")))
+
 (defn part1 [file-path] (parse [file-path]))
 
 (t/set-test part1
