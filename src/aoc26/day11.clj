@@ -55,8 +55,10 @@
    (let [target (parse-long v4)
          [[is ie]] (inputs-that-produce-result acc assign v1 op1 v2 result)]
      (case op2
+
        ">" (concat (non-empty-range [(max is (inc target)) ie])
                    (non-empty-range [rs (min re target)]))
+
        "<" (concat (non-empty-range [is (min ie (dec target))])
                    (non-empty-range [(max rs target) re]))))))
 
